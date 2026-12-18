@@ -1,0 +1,14 @@
+# Optional: published RCA baselines via RCAEval (used by
+# `python -m midnight_ghost.evaluation.compare`; skipped if not installed).
+# Versions are the ones the committed comparison results were produced with.
+-r requirements.txt
+RCAEval==1.12.3
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+causal-learn==0.1.4.8
+scikit-network==0.33.5
+networkx
+scipy
+requests
+tqdm

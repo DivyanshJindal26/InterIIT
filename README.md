@@ -96,6 +96,15 @@ python3 -m midnight_ghost.evaluation.multiseed --seeds 10 --jitter 0.2 # ±20% f
 
 Results go to `eval_results/multiseed/`.
 
+### Simulator Fidelity Notes
+
+These changes were made so standard RCA methods behave on the simulator as they would on real telemetry:
+
+- **Causal traces.** A service fails on its own error probability, in which case it calls nothing downstream. Otherwise it calls downstream and fails if that call failed (the error propagates up) or was too slow (a timeout). Parent spans enclose their children.
+- **Bounded connections.** Connections beyond `max_connections` are rejected instead of queueing forever, so overload drains once load drops.
+- **Metric noise.** Steady-state metrics get small measurement noise instead of being perfectly constant.
+- **Real traffic surge.** `traffic_surge` uses a `traffic_change` fault (5 → 50 → 5 RPS).
+
 ### Scoring
 
 Every fault in `ground_truth.json` carries a `role`. Labels live in `FAULT_ROLES` in `simulator/scenarios.py`; anything not listed there is a root cause, or a recovery event if it restores defaults.
@@ -152,22 +161,33 @@ The analysis engine runs a 7-phase pipeline that identifies root causes from the
 
 ### Results
 
-Strict scoring: only true root causes count (see [Scoring](#scoring)). 10 seeds per scenario.
+All numbers use strict scoring (only true root causes count; see [Scoring](#scoring)) and are the mean ± std over 10 seeds. AC@k is the fraction of runs with a true root cause in the top k. Baselines are in `midnight_ghost/baselines/`; reproduce with `python3 -m midnight_ghost.evaluation.compare` (add `--jitter 0.2` or `--hard`).
 
-| Setting | Top-1 strict | Top-1 lenient | Clean (n=16) | With red herrings (n=9) |
-|---------|-------------|---------------|-------------|------------------------|
-| Seed noise only | 96.0% ± 0.0 | 100.0% ± 0.0 | 100.0% ± 0.0 | 88.9% ± 0.0 |
-| ±20% fault jitter | 92.4% ± 3.0 | 96.4% ± 3.0 | 94.4% ± 4.6 | 88.9% ± 0.0 |
+| Method | AC@1 standard | AC@1 ±20% jitter | AC@1 hard decoys | AC@3 standard |
+|---|---|---|---|---|
+| **Midnight Ghost** | **80.0 ± 4.2** | **77.6 ± 4.7** | 52.4 ± 8.5 | 96.0 |
+| trace_pagerank (MicroRank-style) | 54.4 ± 2.1 | 54.8 ± 1.9 | **54.8 ± 1.9** | 82.4 |
+| span_latency | 54.4 ± 3.9 | 51.6 ± 4.8 | 52.0 ± 4.6 | 75.6 |
+| error_origin | 49.6 ± 2.1 | 49.6 ± 2.8 | 49.6 ± 2.1 | 78.4 |
+| robust_z (BARO-style) | 53.2 ± 6.5 | 52.8 ± 4.9 | 14.0 ± 14.0 | 80.0 |
+| RCAEval BARO | 52.8 ± 8.0 | 54.8 ± 7.1 | 13.6 ± 13.1 | 78.4 |
+| RCAEval N-Sigma | 50.0 ± 10.9 | 49.2 ± 8.0 | 15.2 ± 9.8 | 86.0 |
+| first_anomaly | 49.2 ± 1.9 | 32.4 ± 8.5 | 4.0 ± 0.0 | 100.0 |
+| deploy_first | 36.8 ± 3.7 | 38.8 ± 3.3 | 18.8 ± 3.3 | 82.4 |
+| RCAEval PC-PageRank | 23.6 ± 11.5 | 23.6 ± 8.9 | 18.0 ± 9.1 | 59.6 |
+| RCAEval ε-Diagnosis | 22.8 ± 10.5 | 16.0 ± 6.0 | 14.0 ± 7.8 | 30.0 |
+| RCAEval CIRCA | 20.4 ± 10.2 | 24.4 ± 7.2 | 19.2 ± 7.5 | 55.2 |
+| error_count | 17.6 ± 5.4 | 19.2 ± 4.1 | 19.6 ± 4.4 | 82.4 |
+| random (analytic) | 19.5 | 19.5 | 19.5 | 50.1 |
 
-Known failures:
-- `cascading_kill`: predicts `payments` (the induced kill) instead of `redis`, in 10/10 runs.
-- With jitter, `intermittent_errors` gets 3/10 (it blames `gateway`) and `memory_leak` gets 8/10.
+**Hard decoys** (`--hard`, see `simulator/hard_mode.py`): adds four loud but harmless red herrings to every scenario. They are an innocent deploy, a latency spike kept under the caller timeout, a slow memory creep, and a 300× latency spike on an off-path service. `python3 -m simulator.hard_mode` checks that they leave user-facing errors unchanged (within ±5%, which is seed noise). Under these decoys, metric-only methods drop to or below random, while trace-structure methods are unaffected. Note that the off-path decoy never appears in traces at all.
 
-Changing only the seed gives zero variance, so seeds alone are not a meaningful robustness test. Use `--jitter`.
+Known caveats:
+- The Midnight Ghost thresholds were originally tuned on these 25 scenarios. Its standard-setting numbers are therefore optimistic. Jitter and hard mode are closer to held-out.
+- The simulator's `error_rate` and `latency_multiplier` metrics include the injected fault directly, so the faulty service's own metrics show the fault. Real metrics are less direct.
+- RCD (RCAEval) is excluded: it needs RCAEval's patched causal-learn fork, which isn't on PyPI.
 
-The thresholds were tuned on these same 25 scenarios. Treat these numbers as training-set accuracy, not held-out accuracy.
-
-Mean budget: 47 queries per scenario. Some phases read index internals directly, so this undercounts the real cost.
+Mean query budget is 47 per scenario. Some analysis phases read index internals directly, so this undercounts.
 
 ## Output Structure
 

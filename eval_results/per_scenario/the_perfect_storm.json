@@ -14,7 +14,7 @@
   "confidence": 0.9,
   "failure_mode": "exhaustion",
   "budget_used": 42,
-  "time_seconds": 0.03,
+  "time_seconds": 0.02,
   "candidates": [
     "payments",
     "user-store",

@@ -4,7 +4,7 @@ blame_the_wrong_service,53,0.01,True
 cascading_kill,53,0.01,False
 chaos_monkey,45,0.01,True
 db_connection_flood,48,0.01,True
-db_latency_spike,45,0.02,True
+db_latency_spike,45,0.01,True
 deployment_cascade,47,0.02,True
 double_deploy_conflict,53,0.01,True
 false_recovery,46,0.01,True
@@ -19,7 +19,7 @@ redis_failure,53,0.01,False
 redis_latency_auth_kill,45,0.01,True
 rolling_restart_failure,49,0.01,True
 slow_burn_cascade,43,0.05,False
-the_perfect_storm,42,0.03,True
+the_perfect_storm,42,0.02,True
 total_meltdown,50,0.01,True
 traffic_surge,49,0.15,False
 user_store_latency,45,0.02,True

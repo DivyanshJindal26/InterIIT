@@ -22,6 +22,7 @@ from contextlib import redirect_stdout
 from datetime import datetime, timezone
 
 from simulator.engine import SimulationEngine
+from simulator.hard_mode import harden
 from simulator.models import ScenarioConfig
 from simulator.scenarios import list_scenarios, get_scenario
 
@@ -66,11 +67,14 @@ def apply_jitter(scenario: ScenarioConfig, rng: random.Random, jitter: float) ->
             f.params[key] = scaled
 
 
-def generate(name: str, seed: int, jitter: float, out_root: str) -> str:
+def generate(name: str, seed: int, jitter: float, out_root: str, hard: bool = False,
+             decoys: tuple[str, ...] | None = None) -> str:
     """Simulate and ingest one scenario variant; returns its directory."""
     scenario = get_scenario(name)
     scenario.seed = seed
     apply_jitter(scenario, random.Random(f'{name}:{seed}'), jitter)
+    if hard:
+        harden(scenario, random.Random(f'{name}:{seed}:hard'), decoys)
 
     with open(os.devnull, 'w') as devnull, redirect_stdout(devnull):
         engine = SimulationEngine(scenario)

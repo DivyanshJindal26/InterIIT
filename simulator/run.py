@@ -27,6 +27,10 @@ def main() -> None:
         help="Run every scenario",
     )
     parser.add_argument(
+        "--hard", action="store_true",
+        help="Add strong but harmless red herrings (see simulator/hard_mode.py)",
+    )
+    parser.add_argument(
         "--output", "-o", default="output",
         help="Output directory (default: output)",
     )
@@ -84,6 +88,10 @@ def run_one(name: str, args: argparse.Namespace) -> None:
         scenario.duration_ms = args.duration
     if args.scale != 1.0:
         scenario.request_rate *= args.scale
+    if args.hard:
+        import random
+        from simulator.hard_mode import harden
+        harden(scenario, random.Random(f"{scenario.name}:{scenario.seed}:hard"))
 
     print(f"Running scenario: {scenario.name}")
     print(f"  Duration: {scenario.duration_ms}ms ({scenario.duration_ms / 1000:.0f}s)")

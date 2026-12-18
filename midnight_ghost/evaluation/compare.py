@@ -141,11 +141,12 @@ def per_scenario_table(rows: list[dict]) -> dict[str, dict[str, float]]:
     return {sc: {m: sum(v) / len(v) for m, v in d.items()} for sc, d in sorted(table.items())}
 
 
-def print_report(agg: dict, table: dict, seeds: int, jitter: float, methods: dict) -> None:
+def print_report(agg: dict, table: dict, seeds: int, jitter: float, methods: dict,
+                 hard: bool = False) -> None:
     order = [OURS] + list(methods) + ['random']
     print()
     print('=' * 93)
-    print(f'  METHOD COMPARISON  seeds={seeds}  jitter={jitter}  (strict ground truth)')
+    print(f'  METHOD COMPARISON  seeds={seeds}  jitter={jitter}  hard={hard}  (strict ground truth)')
     print('=' * 93)
     print(f'  {"method":<22s} {"AC@1":>13s} {"AC@3":>13s} {"Avg@5":>13s} '
           f'{"AC@1 clean":>12s} {"AC@1 noisy":>12s}')
@@ -183,9 +184,19 @@ def main() -> None:
     parser.add_argument('--filter', '-f', default=None)
     parser.add_argument('--work-dir', default='output_multiseed')
     parser.add_argument('--results', '-r', default='eval_results/comparison')
+    parser.add_argument('--hard', action='store_true',
+                        help='Add strong but harmless red herrings (simulator.hard_mode)')
+    parser.add_argument('--decoys', default=None,
+                        help='With --hard: comma-separated subset of decoys '
+                             '(quiet_latency, memory_creep, innocent_deploy, offpath_latency)')
     parser.add_argument('--no-rcaeval', action='store_true',
                         help='Skip RCAEval methods even if installed')
     args = parser.parse_args()
+
+    decoys = tuple(args.decoys.split(',')) if args.decoys else None
+    if decoys and not args.hard:
+        parser.error('--decoys needs --hard')
+    hard_tag = ('_hard' + ('-' + '-'.join(decoys) if decoys else '')) if args.hard else ''
 
     methods = dict(BASELINES)
     if not args.no_rcaeval:
@@ -206,9 +217,11 @@ def main() -> None:
     rows: list[dict] = []
     t0 = time.monotonic()
     for seed in seeds:
-        out_root = os.path.join(args.work_dir, f'cmp_seed_{seed}_j{args.jitter}')
+        out_root = os.path.join(args.work_dir,
+                                f'cmp_seed_{seed}_j{args.jitter}{hard_tag}')
         for name in names:
-            scenario_dir = generate(name, seed, args.jitter, out_root)
+            scenario_dir = generate(name, seed, args.jitter, out_root,
+                                    hard=args.hard, decoys=decoys)
             for r in score_variant(name, scenario_dir, methods):
                 r['seed'] = seed
                 rows.append(r)
@@ -218,15 +231,16 @@ def main() -> None:
 
     agg = aggregate(rows)
     table = per_scenario_table(rows)
-    print_report(agg, table, len(seeds), args.jitter, methods)
+    print_report(agg, table, len(seeds), args.jitter, methods, args.hard)
     print(f'  Total time: {time.monotonic() - t0:.0f}s')
 
     os.makedirs(args.results, exist_ok=True)
-    tag = f'seeds{len(seeds)}_jitter{args.jitter}'
+    tag = f'seeds{len(seeds)}_jitter{args.jitter}{hard_tag}'
     with open(os.path.join(args.results, f'{tag}.json'), 'w') as f:
         json.dump({
             'timestamp': datetime.now(timezone.utc).isoformat(),
-            'seeds': seeds, 'jitter': args.jitter,
+            'seeds': seeds, 'jitter': args.jitter, 'hard': args.hard,
+            'decoys': list(decoys) if decoys else None,
             'aggregate': agg, 'per_scenario_ac1': table, 'rows': rows,
         }, f, indent=2)
     with open(os.path.join(args.results, f'{tag}_summary.csv'), 'w') as f:

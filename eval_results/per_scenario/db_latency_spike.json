@@ -13,7 +13,7 @@
   "confidence": 0.9,
   "failure_mode": "exhaustion",
   "budget_used": 45,
-  "time_seconds": 0.02,
+  "time_seconds": 0.01,
   "candidates": [
     "db",
     "payments",
