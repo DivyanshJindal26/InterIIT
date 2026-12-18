@@ -1,32 +1,31 @@
 {
   "scenario": "gateway_overload",
   "category": "compound",
-  "predicted": "gateway",
+  "predicted": "auth",
   "expected": [
     "gateway"
   ],
-  "correct": true,
-  "correct_lenient": true,
+  "correct": false,
+  "correct_lenient": false,
   "has_red_herrings": false,
   "seed": 720,
   "predicted_rank": 1,
-  "confidence": 0.9,
+  "confidence": 0.6,
   "failure_mode": "exhaustion",
   "budget_used": 34,
-  "time_seconds": 0.04,
+  "time_seconds": 0.01,
   "candidates": [
     "gateway",
-    "payments",
-    "auth"
+    "auth",
+    "payments"
   ],
   "signal_agreement": {
-    "accusation_top": "gateway",
+    "accusation_top": "auth",
     "recovery_tiebreaker": null,
-    "selected": "gateway",
+    "selected": "auth",
     "suspicion_scores": {
-      "gateway": 0.7180401727050872,
-      "payments": 0.0,
-      "auth": 0.0
+      "auth": 3.488381295386262e-05,
+      "payments": 3.211661843429096e-05
     }
   }
 }

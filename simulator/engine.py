@@ -40,6 +40,9 @@ class SimulationEngine:
         output_dir: str | None = None,
     ):
         self.rng = random.Random(scenario.seed)
+        # Separate stream for metric measurement noise so that adding it does
+        # not change traces or logs.
+        self.metric_rng = random.Random(scenario.seed * 7919 + 1)
         self.scenario = scenario
         self.traffic_multiplier = 1.0
         self.time_ms = 0
@@ -465,13 +468,17 @@ class SimulationEngine:
             config = self.configs[name]
             ts = self.time_ms
             base_labels = {"service": name, "pod": config.pod_name}
+            g = self.metric_rng.gauss
+            conns = float(state.connections)
             for metric, value in [
-                ("cpu_usage", state.cpu),
-                ("memory_usage", state.memory),
-                ("connections_active", float(state.connections)),
+                ("cpu_usage", min(1.0, max(0.0, state.cpu * (1 + g(0, 0.03)) + g(0, 0.005)))),
+                ("memory_usage", min(1.0, max(0.0, state.memory + g(0, 0.003)))),
+                ("connections_active", max(0.0, conns + g(0, conns ** 0.5 + 0.5))),
                 ("connections_max", float(config.max_connections)),
-                ("error_rate", state.error_rate + state.fault_error_boost),
-                ("latency_multiplier", state.latency_multiplier * state.fault_latency_multiplier),
+                ("error_rate", min(1.0, max(0.0, state.error_rate + state.fault_error_boost
+                                            + g(0, 0.002)))),
+                ("latency_multiplier", max(0.0, state.latency_multiplier
+                                           * state.fault_latency_multiplier * (1 + g(0, 0.03)))),
                 ("status", float(
                     {"HEALTHY": 0, "DEGRADED": 1, "FAILING": 2, "DEAD": 3}[state.status.value]
                 )),

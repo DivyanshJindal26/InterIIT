@@ -9,7 +9,7 @@
   "correct_lenient": false,
   "has_red_herrings": false,
   "seed": 456,
-  "predicted_rank": 4,
+  "predicted_rank": 5,
   "confidence": 0.6,
   "failure_mode": "unknown",
   "budget_used": 53,
@@ -18,8 +18,8 @@
     "auth",
     "payments",
     "gateway",
-    "redis",
-    "user-store"
+    "db",
+    "redis"
   ],
   "signal_agreement": {
     "accusation_top": "auth",
@@ -29,9 +29,9 @@
       "auth": 0.802469135802469,
       "payments": 0.763157894736842,
       "gateway": 0.5078636959370905,
-      "redis": 0.0,
-      "user-store": 0.0,
-      "db": 0.0
+      "db": 4.226730643460494e-05,
+      "redis": 4.139791854157411e-05,
+      "user-store": 3.1769025984950574e-05
     }
   }
 }

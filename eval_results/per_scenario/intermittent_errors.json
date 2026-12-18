@@ -1,36 +1,35 @@
 {
   "scenario": "intermittent_errors",
   "category": "error_injection",
-  "predicted": "gateway",
+  "predicted": "payments",
   "expected": [
     "payments"
   ],
-  "correct": false,
-  "correct_lenient": false,
+  "correct": true,
+  "correct_lenient": true,
   "has_red_herrings": false,
   "seed": 404,
   "predicted_rank": 2,
-  "confidence": 0.6,
+  "confidence": 0.9,
   "failure_mode": "exhaustion",
   "budget_used": 45,
-  "time_seconds": 0.05,
+  "time_seconds": 0.02,
   "candidates": [
     "gateway",
     "payments",
-    "redis",
+    "auth",
     "db",
-    "auth"
+    "redis"
   ],
   "signal_agreement": {
-    "accusation_top": "gateway",
+    "accusation_top": "payments",
     "recovery_tiebreaker": null,
-    "selected": "gateway",
+    "selected": "payments",
     "suspicion_scores": {
-      "gateway": 1.5,
       "payments": 1.5,
-      "redis": 0.0,
-      "db": 0.0,
-      "auth": 0.0
+      "auth": 5.076635344631538e-05,
+      "db": 4.5817836600199603e-05,
+      "redis": 4.381474702579213e-05
     }
   }
 }

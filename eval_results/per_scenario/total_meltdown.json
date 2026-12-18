@@ -28,11 +28,10 @@
     "recovery_tiebreaker": null,
     "selected": "db",
     "suspicion_scores": {
-      "db": 1.9500000000000002,
+      "db": 1.9583144258377119,
       "payments": 1.4617416002613486,
-      "redis": 1.4500000000000002,
-      "auth": 0.7428571428571429,
-      "user-store": 0.0
+      "redis": 1.4565343874533532,
+      "user-store": 3.502955137901186e-05
     }
   }
 }

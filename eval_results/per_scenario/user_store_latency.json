@@ -26,11 +26,11 @@
     "recovery_tiebreaker": null,
     "selected": "user-store",
     "suspicion_scores": {
-      "user-store": 1.9500000000000002,
+      "user-store": 1.9574315388105452,
       "auth": 1.4876510772464528,
       "gateway": 1.2549770608537107,
-      "redis": 0.0,
-      "payments": 0.0
+      "redis": 3.415244043749837e-05,
+      "payments": 3.362151869476751e-05
     }
   }
 }

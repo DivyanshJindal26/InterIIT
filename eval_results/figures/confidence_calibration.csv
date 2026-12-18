@@ -1,4 +1,4 @@
 bucket,correct,total,accuracy
-high,15,15,1.0000
-medium,5,10,0.5000
+high,15,17,0.8824
+medium,3,8,0.3750
 low,0,0,

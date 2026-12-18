@@ -31,6 +31,7 @@ from simulator.scenarios import list_scenarios
 
 from midnight_ghost.analysis.orchestrator import run_rca
 from midnight_ghost.baselines import BASELINES, load_telemetry
+from midnight_ghost.baselines import rcaeval_adapter
 from midnight_ghost.evaluation.metrics import (
     extract_ground_truth_targets,
     has_red_herrings,
@@ -68,7 +69,7 @@ def random_ac(n_services: int, n_roots: int) -> dict[int, float]:
     return out
 
 
-def score_variant(name: str, scenario_dir: str) -> list[dict]:
+def score_variant(name: str, scenario_dir: str, methods: dict) -> list[dict]:
     with open(os.path.join(scenario_dir, 'ground_truth.json')) as f:
         gt = json.load(f)
     roots = extract_ground_truth_targets(gt)
@@ -79,14 +80,14 @@ def score_variant(name: str, scenario_dir: str) -> list[dict]:
 
     rows = []
     rankings = {OURS: midnight_ghost_ranking(scenario_dir, services)}
-    for method, fn in BASELINES.items():
+    for method, fn in methods.items():
         rankings[method] = fn(tel)
 
     for method, ranking in rankings.items():
         acc = ac_at_k(ranking, roots)
         rows.append({
             'scenario': name, 'method': method, 'noisy': noisy,
-            'top1': ranking[0], 'expected': sorted(roots),
+            'top1': ranking[0] if ranking else '-', 'expected': sorted(roots),
             **{f'ac{k}': float(v) for k, v in acc.items()},
         })
 
@@ -140,13 +141,13 @@ def per_scenario_table(rows: list[dict]) -> dict[str, dict[str, float]]:
     return {sc: {m: sum(v) / len(v) for m, v in d.items()} for sc, d in sorted(table.items())}
 
 
-def print_report(agg: dict, table: dict, seeds: int, jitter: float) -> None:
-    order = [OURS] + list(BASELINES) + ['random']
+def print_report(agg: dict, table: dict, seeds: int, jitter: float, methods: dict) -> None:
+    order = [OURS] + list(methods) + ['random']
     print()
     print('=' * 93)
     print(f'  METHOD COMPARISON  seeds={seeds}  jitter={jitter}  (strict ground truth)')
     print('=' * 93)
-    print(f'  {"method":<16s} {"AC@1":>13s} {"AC@3":>13s} {"Avg@5":>13s} '
+    print(f'  {"method":<22s} {"AC@1":>13s} {"AC@3":>13s} {"Avg@5":>13s} '
           f'{"AC@1 clean":>12s} {"AC@1 noisy":>12s}')
     for m in order:
         if m not in agg:
@@ -157,13 +158,16 @@ def print_report(agg: dict, table: dict, seeds: int, jitter: float) -> None:
             if sub not in a:
                 return 'n/a'
             return f'{a[sub][key]["mean"]:.1%}±{a[sub][key]["std"]:.1%}'
-        print(f'  {m:<16s} {f("all", "ac1"):>13s} {f("all", "ac3"):>13s} '
+        print(f'  {m:<22s} {f("all", "ac1"):>13s} {f("all", "ac3"):>13s} '
               f'{f("all", "avg5"):>13s} {f("clean", "ac1"):>12s} {f("noisy", "ac1"):>12s}')
     print()
     short = {OURS: 'ours', 'error_count': 'errc', 'error_origin': 'orig',
              'robust_z': 'rz', 'first_anomaly': 'first', 'span_latency': 'lat',
              'trace_pagerank': 'pr',
-             'deploy_first': 'dep', 'random': 'rand'}
+             'deploy_first': 'dep', 'random': 'rand',
+             'rcaeval_baro': 'baro', 'rcaeval_nsigma': 'nsig',
+             'rcaeval_e_diagnosis': 'eps', 'rcaeval_circa': 'circa',
+             'rcaeval_pc_pagerank': 'pcpr'}
     print('  AC@1 per scenario')
     print(f'  {"scenario":<26s}' + ''.join(f'{short[m]:>7s}' for m in order))
     for sc, d in table.items():
@@ -179,7 +183,16 @@ def main() -> None:
     parser.add_argument('--filter', '-f', default=None)
     parser.add_argument('--work-dir', default='output_multiseed')
     parser.add_argument('--results', '-r', default='eval_results/comparison')
+    parser.add_argument('--no-rcaeval', action='store_true',
+                        help='Skip RCAEval methods even if installed')
     args = parser.parse_args()
+
+    methods = dict(BASELINES)
+    if not args.no_rcaeval:
+        if rcaeval_adapter.available():
+            methods.update(rcaeval_adapter.RCAEVAL_BASELINES)
+        else:
+            print('RCAEval not installed: skipping its methods', file=sys.stderr)
 
     names = list_scenarios()
     if args.filter:
@@ -196,7 +209,7 @@ def main() -> None:
         out_root = os.path.join(args.work_dir, f'cmp_seed_{seed}_j{args.jitter}')
         for name in names:
             scenario_dir = generate(name, seed, args.jitter, out_root)
-            for r in score_variant(name, scenario_dir):
+            for r in score_variant(name, scenario_dir, methods):
                 r['seed'] = seed
                 rows.append(r)
             shutil.rmtree(scenario_dir, ignore_errors=True)
@@ -205,7 +218,7 @@ def main() -> None:
 
     agg = aggregate(rows)
     table = per_scenario_table(rows)
-    print_report(agg, table, len(seeds), args.jitter)
+    print_report(agg, table, len(seeds), args.jitter, methods)
     print(f'  Total time: {time.monotonic() - t0:.0f}s')
 
     os.makedirs(args.results, exist_ok=True)

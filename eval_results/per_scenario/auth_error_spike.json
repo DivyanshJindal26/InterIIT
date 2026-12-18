@@ -1,36 +1,35 @@
 {
   "scenario": "auth_error_spike",
   "category": "error_injection",
-  "predicted": "auth",
+  "predicted": "gateway",
   "expected": [
     "auth"
   ],
-  "correct": true,
-  "correct_lenient": true,
+  "correct": false,
+  "correct_lenient": false,
   "has_red_herrings": false,
   "seed": 503,
   "predicted_rank": 1,
   "confidence": 0.9,
   "failure_mode": "exhaustion",
   "budget_used": 48,
-  "time_seconds": 0.03,
+  "time_seconds": 0.05,
   "candidates": [
     "auth",
     "gateway",
-    "redis",
     "payments",
+    "redis",
     "user-store"
   ],
   "signal_agreement": {
-    "accusation_top": "auth",
+    "accusation_top": "gateway",
     "recovery_tiebreaker": null,
-    "selected": "auth",
+    "selected": "gateway",
     "suspicion_scores": {
-      "auth": 1.491139240506329,
       "gateway": 1.2155841696648362,
-      "redis": 0.0,
-      "payments": 0.0,
-      "user-store": 0.0
+      "payments": 3.7133506415616606e-05,
+      "redis": 3.213926661745037e-05,
+      "user-store": 2.6745926548234508e-05
     }
   }
 }

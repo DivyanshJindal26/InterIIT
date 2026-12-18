@@ -1,5 +1,5 @@
 category,correct,total,accuracy
-compound,4,4,1.0000
+compound,2,4,0.5000
 deployment,5,6,0.8333
 error_injection,1,2,0.5000
 exhaustion,3,3,1.0000

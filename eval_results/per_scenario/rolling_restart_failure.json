@@ -29,10 +29,9 @@
     "suspicion_scores": {
       "payments": 1.8,
       "auth": 1.8,
-      "gateway": 1.5,
-      "redis": 0.0,
-      "user-store": 0.0,
-      "db": 0.0
+      "redis": 5.634030072039172e-05,
+      "user-store": 3.43177643637377e-05,
+      "db": 3.027608691680948e-05
     }
   }
 }

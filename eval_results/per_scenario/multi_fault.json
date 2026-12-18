@@ -11,7 +11,7 @@
   "has_red_herrings": false,
   "seed": 271,
   "predicted_rank": 1,
-  "confidence": 0.6,
+  "confidence": 0.9,
   "failure_mode": "exhaustion",
   "budget_used": 53,
   "time_seconds": 0.02,
@@ -27,11 +27,9 @@
     "recovery_tiebreaker": null,
     "selected": "redis",
     "suspicion_scores": {
-      "redis": 1.9500000000000002,
-      "auth": 1.6686868686868688,
-      "payments": 0.9875032501912432,
-      "user-store": 0.0,
-      "db": 0.0
+      "redis": 1.956885019000263,
+      "user-store": 4.7270322687459544e-05,
+      "db": 4.4424534360379906e-05
     }
   }
 }

@@ -18,8 +18,8 @@
     "payments",
     "db",
     "gateway",
-    "redis",
-    "auth"
+    "auth",
+    "redis"
   ],
   "signal_agreement": {
     "accusation_top": "payments",
@@ -27,10 +27,10 @@
     "selected": "payments",
     "suspicion_scores": {
       "payments": 2.453125,
-      "db": 1.8,
+      "db": 1.8161280922072949,
       "gateway": 1.1974028588685324,
-      "redis": 0.0,
-      "auth": 0.0
+      "auth": 4.944098417704578e-05,
+      "redis": 3.3076372798017404e-05
     }
   }
 }

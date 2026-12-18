@@ -1,7 +1,7 @@
 {
   "scenario": "chaos_monkey",
   "category": "kill",
-  "predicted": "payments",
+  "predicted": "auth",
   "expected": [
     "auth",
     "db",
@@ -15,24 +15,23 @@
   "predicted_rank": 1,
   "confidence": 0.6,
   "failure_mode": "exhaustion",
-  "budget_used": 48,
+  "budget_used": 45,
   "time_seconds": 0.01,
   "candidates": [
     "payments",
     "auth",
-    "redis",
     "db",
+    "redis",
     "gateway"
   ],
   "signal_agreement": {
-    "accusation_top": "payments",
+    "accusation_top": "auth",
     "recovery_tiebreaker": null,
-    "selected": "payments",
+    "selected": "auth",
     "suspicion_scores": {
-      "payments": 1.8,
       "auth": 1.6131868131868132,
-      "redis": 1.4500000000000002,
-      "db": 1.4500000000000002,
+      "db": 1.4562944972090333,
+      "redis": 1.455926718378993,
       "user-store": 0.7038907849829352
     }
   }
