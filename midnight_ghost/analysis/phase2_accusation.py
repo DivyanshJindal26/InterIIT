@@ -90,7 +90,8 @@ def _get_metric_distress(
         service, 'status', incident_window.incident,
     )
     if status_series:
-        dead_count = sum(1 for _, v in status_series if v == 0)
+        # status metric: 0=HEALTHY 1=DEGRADED 2=FAILING 3=DEAD
+        dead_count = sum(1 for _, v in status_series if v == 3)
         if dead_count > 0:
             distress += 0.5
 

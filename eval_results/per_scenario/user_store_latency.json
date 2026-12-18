@@ -13,7 +13,7 @@
   "confidence": 0.9,
   "failure_mode": "exhaustion",
   "budget_used": 45,
-  "time_seconds": 0.01,
+  "time_seconds": 0.02,
   "candidates": [
     "user-store",
     "auth",
@@ -26,11 +26,11 @@
     "recovery_tiebreaker": null,
     "selected": "user-store",
     "suspicion_scores": {
-      "user-store": 2.6,
-      "auth": 1.4665902166843527,
-      "gateway": 1.3257070220529095,
-      "redis": 0.65,
-      "payments": 0.65
+      "user-store": 1.9500000000000002,
+      "auth": 1.4876510772464528,
+      "gateway": 1.2549770608537107,
+      "redis": 0.0,
+      "payments": 0.0
     }
   }
 }

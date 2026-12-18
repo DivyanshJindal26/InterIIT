@@ -1,37 +1,37 @@
 {
   "scenario": "ghost_in_the_machine",
   "category": "deployment",
-  "predicted": "payments",
+  "predicted": "db",
   "expected": [
     "payments",
     "redis"
   ],
-  "correct": true,
+  "correct": false,
   "correct_lenient": true,
   "has_red_herrings": true,
   "seed": 1984,
-  "predicted_rank": 1,
+  "predicted_rank": 2,
   "confidence": 0.6,
   "failure_mode": "exhaustion",
-  "budget_used": 52,
-  "time_seconds": 0.01,
+  "budget_used": 50,
+  "time_seconds": 0.02,
   "candidates": [
-    "payments",
     "db",
+    "payments",
     "redis",
     "gateway",
     "auth"
   ],
   "signal_agreement": {
-    "accusation_top": "payments",
+    "accusation_top": "db",
     "recovery_tiebreaker": null,
-    "selected": "payments",
+    "selected": "db",
     "suspicion_scores": {
-      "payments": 3.1913046997945664,
       "db": 2.75,
-      "redis": 2.6,
-      "auth": 0.8934098417666493,
-      "user-store": 0.65
+      "payments": 2.4356697703135555,
+      "redis": 1.9500000000000002,
+      "auth": 0.9298460798460799,
+      "user-store": 0.0
     }
   }
 }

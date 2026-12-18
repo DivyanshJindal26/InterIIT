@@ -44,6 +44,10 @@ class ServiceState:
     memory: float = 0.2
     connections: int = 0
     error_rate: float = 0.0
+    # Portion of error_rate inherited from dependencies (slow or failing
+    # callees). Traces use only the remainder as the service's own failure
+    # probability; inherited errors appear through real propagation instead.
+    dep_error_rate: float = 0.0
     latency_multiplier: float = 1.0
     status: ServiceStatus = field(default_factory=lambda: ServiceStatus.HEALTHY)
     config_changed: bool = False

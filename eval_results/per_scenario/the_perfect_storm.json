@@ -13,25 +13,25 @@
   "predicted_rank": 1,
   "confidence": 0.9,
   "failure_mode": "exhaustion",
-  "budget_used": 40,
-  "time_seconds": 0.01,
+  "budget_used": 42,
+  "time_seconds": 0.03,
   "candidates": [
     "payments",
     "user-store",
-    "gateway",
     "db",
-    "redis"
+    "gateway",
+    "auth"
   ],
   "signal_agreement": {
     "accusation_top": "payments",
     "recovery_tiebreaker": null,
     "selected": "payments",
     "suspicion_scores": {
-      "payments": 3.5387461158299933,
-      "user-store": 1.3641025641025641,
-      "db": 0.9181366459627329,
-      "redis": 0.8114285714285714,
-      "auth": 0.5728239202657808
+      "payments": 2.6913730255164037,
+      "user-store": 1.3789473684210525,
+      "db": 1.3413824076817127,
+      "auth": 0.825242718446602,
+      "redis": 0.0010551640340218714
     }
   }
 }

@@ -1,7 +1,7 @@
 category,correct,total,accuracy
-compound,3,4,0.7500
-deployment,6,6,1.0000
-error_injection,2,2,1.0000
+compound,4,4,1.0000
+deployment,5,6,0.8333
+error_injection,1,2,0.5000
 exhaustion,3,3,1.0000
-kill,4,5,0.8000
-latency,5,5,1.0000
+kill,3,5,0.6000
+latency,4,5,0.8000

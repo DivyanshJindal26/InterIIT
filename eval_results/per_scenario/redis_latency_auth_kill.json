@@ -11,26 +11,26 @@
   "seed": 333,
   "predicted_rank": 1,
   "confidence": 0.9,
-  "failure_mode": "external",
+  "failure_mode": "unknown",
   "budget_used": 45,
   "time_seconds": 0.01,
   "candidates": [
     "redis",
     "gateway",
     "auth",
-    "user-store",
-    "payments"
+    "payments",
+    "user-store"
   ],
   "signal_agreement": {
     "accusation_top": "redis",
     "recovery_tiebreaker": null,
     "selected": "redis",
     "suspicion_scores": {
-      "redis": 2.6,
+      "redis": 1.9500000000000002,
       "gateway": 1.5,
       "auth": 1.5,
-      "user-store": 0.65,
-      "payments": 0.65
+      "payments": 0.0,
+      "user-store": 0.0
     }
   }
 }

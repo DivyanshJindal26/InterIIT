@@ -11,8 +11,8 @@
   "has_red_herrings": false,
   "seed": 271,
   "predicted_rank": 1,
-  "confidence": 0.9,
-  "failure_mode": "unknown",
+  "confidence": 0.6,
+  "failure_mode": "exhaustion",
   "budget_used": 53,
   "time_seconds": 0.02,
   "candidates": [
@@ -20,18 +20,18 @@
     "auth",
     "gateway",
     "payments",
-    "db"
+    "user-store"
   ],
   "signal_agreement": {
     "accusation_top": "redis",
     "recovery_tiebreaker": null,
     "selected": "redis",
     "suspicion_scores": {
-      "redis": 2.6,
-      "auth": 1.703570378597328,
-      "payments": 1.1060191437296099,
-      "db": 0.65,
-      "user-store": 0.65
+      "redis": 1.9500000000000002,
+      "auth": 1.6686868686868688,
+      "payments": 0.9875032501912432,
+      "user-store": 0.0,
+      "db": 0.0
     }
   }
 }

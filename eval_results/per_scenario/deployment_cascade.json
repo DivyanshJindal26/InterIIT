@@ -12,8 +12,8 @@
   "predicted_rank": 1,
   "confidence": 0.9,
   "failure_mode": "exhaustion",
-  "budget_used": 44,
-  "time_seconds": 0.01,
+  "budget_used": 47,
+  "time_seconds": 0.02,
   "candidates": [
     "payments",
     "db",
@@ -26,11 +26,11 @@
     "recovery_tiebreaker": null,
     "selected": "payments",
     "suspicion_scores": {
-      "payments": 3.5197892839814235,
-      "db": 1.98968253968254,
-      "gateway": 1.236553675112376,
-      "redis": 0.65,
-      "auth": 0.65
+      "payments": 2.443948779585799,
+      "db": 1.8,
+      "gateway": 1.1578261032722905,
+      "redis": 0.0,
+      "auth": 0.0
     }
   }
 }

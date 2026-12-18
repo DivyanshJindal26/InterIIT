@@ -1,36 +1,36 @@
 {
   "scenario": "slow_burn_cascade",
   "category": "latency",
-  "predicted": "db",
+  "predicted": "gateway",
   "expected": [
     "db"
   ],
-  "correct": true,
-  "correct_lenient": true,
+  "correct": false,
+  "correct_lenient": false,
   "has_red_herrings": false,
   "seed": 142,
-  "predicted_rank": 1,
-  "confidence": 0.9,
+  "predicted_rank": 3,
+  "confidence": 0.6,
   "failure_mode": "unknown",
-  "budget_used": 48,
-  "time_seconds": 0.01,
+  "budget_used": 43,
+  "time_seconds": 0.05,
   "candidates": [
-    "db",
     "gateway",
     "payments",
+    "db",
     "auth",
     "redis"
   ],
   "signal_agreement": {
-    "accusation_top": "db",
+    "accusation_top": "gateway",
     "recovery_tiebreaker": null,
-    "selected": "db",
+    "selected": "gateway",
     "suspicion_scores": {
-      "db": 2.6035971223021583,
       "gateway": 1.5,
-      "payments": 1.485611510791367,
-      "auth": 0.6571942446043166,
-      "redis": 0.6535971223021583
+      "payments": 1.4701704545454546,
+      "db": 1.0269886363636365,
+      "auth": 2.840909090909091e-05,
+      "redis": 0.0
     }
   }
 }

@@ -1,43 +1,43 @@
 {
-  "timestamp": "2026-12-18T17:15:05.530204+00:00",
+  "timestamp": "2026-12-18T17:21:03.009072+00:00",
   "aggregate": {
     "total": 25,
-    "top1_accuracy": 0.92,
-    "top1_correct": 23,
-    "top1_lenient_accuracy": 0.96,
-    "top1_lenient_correct": 24,
-    "clean_accuracy": 0.9375,
+    "top1_accuracy": 0.8,
+    "top1_correct": 20,
+    "top1_lenient_accuracy": 0.88,
+    "top1_lenient_correct": 22,
+    "clean_accuracy": 0.8125,
     "clean_total": 16,
-    "noisy_accuracy": 0.8888888888888888,
+    "noisy_accuracy": 0.7777777777777778,
     "noisy_total": 9,
-    "top3_accuracy": 1.0,
-    "top3_correct": 25,
-    "mrr": 0.96,
+    "top3_accuracy": 0.96,
+    "top3_correct": 24,
+    "mrr": 0.883,
     "per_category": {
       "error_injection": {
-        "correct": 2,
+        "correct": 1,
         "total": 2,
-        "accuracy": 1.0
+        "accuracy": 0.5
       },
       "kill": {
+        "correct": 3,
+        "total": 5,
+        "accuracy": 0.6
+      },
+      "deployment": {
+        "correct": 5,
+        "total": 6,
+        "accuracy": 0.8333333333333334
+      },
+      "latency": {
         "correct": 4,
         "total": 5,
         "accuracy": 0.8
       },
-      "deployment": {
-        "correct": 6,
-        "total": 6,
-        "accuracy": 1.0
-      },
-      "latency": {
-        "correct": 5,
-        "total": 5,
-        "accuracy": 1.0
-      },
       "compound": {
-        "correct": 3,
+        "correct": 4,
         "total": 4,
-        "accuracy": 0.75
+        "accuracy": 1.0
       },
       "exhaustion": {
         "correct": 3,
@@ -47,14 +47,14 @@
     },
     "confidence_calibration": {
       "high": {
-        "total": 16,
-        "correct": 16,
+        "total": 15,
+        "correct": 15,
         "accuracy": 1.0
       },
       "medium": {
-        "total": 9,
-        "correct": 7,
-        "accuracy": 0.7777777777777778
+        "total": 10,
+        "correct": 5,
+        "accuracy": 0.5
       },
       "low": {
         "total": 0,
@@ -63,13 +63,13 @@
       }
     },
     "budget": {
-      "mean": 47.4,
+      "mean": 47.6,
       "max": 53,
       "min": 34
     },
     "time": {
-      "mean_seconds": 0.01,
-      "max_seconds": 0.04
+      "mean_seconds": 0.03,
+      "max_seconds": 0.4
     },
     "failures": [
       {
@@ -93,54 +93,164 @@
           "redis",
           "gateway",
           "auth",
-          "db"
+          "user-store"
         ],
         "signal_agreement": {
           "accusation_top": "payments",
           "recovery_tiebreaker": null,
           "selected": "payments",
           "suspicion_scores": {
-            "payments": 1.5954545454545455,
+            "payments": 1.6676470588235293,
             "redis": 1.4500000000000002,
-            "auth": 0.8892421833598305,
-            "db": 0.65,
-            "user-store": 0.65
+            "auth": 0.9027777777777778,
+            "user-store": 0.0,
+            "db": 0.0
           }
         }
       },
       {
-        "scenario": "traffic_surge",
-        "category": "compound",
-        "predicted": "payments",
+        "scenario": "ghost_in_the_machine",
+        "category": "deployment",
+        "predicted": "db",
         "expected": [
-          "gateway"
+          "payments",
+          "redis"
+        ],
+        "correct": false,
+        "correct_lenient": true,
+        "has_red_herrings": true,
+        "seed": 1984,
+        "predicted_rank": 2,
+        "confidence": 0.6,
+        "failure_mode": "exhaustion",
+        "budget_used": 50,
+        "time_seconds": 0.02,
+        "candidates": [
+          "db",
+          "payments",
+          "redis",
+          "gateway",
+          "auth"
+        ],
+        "signal_agreement": {
+          "accusation_top": "db",
+          "recovery_tiebreaker": null,
+          "selected": "db",
+          "suspicion_scores": {
+            "db": 2.75,
+            "payments": 2.4356697703135555,
+            "redis": 1.9500000000000002,
+            "auth": 0.9298460798460799,
+            "user-store": 0.0
+          }
+        }
+      },
+      {
+        "scenario": "intermittent_errors",
+        "category": "error_injection",
+        "predicted": "gateway",
+        "expected": [
+          "payments"
         ],
         "correct": false,
         "correct_lenient": false,
         "has_red_herrings": false,
-        "seed": 314,
+        "seed": 404,
         "predicted_rank": 2,
         "confidence": 0.6,
         "failure_mode": "exhaustion",
-        "budget_used": 48,
-        "time_seconds": 0.03,
+        "budget_used": 45,
+        "time_seconds": 0.05,
         "candidates": [
-          "payments",
           "gateway",
-          "db",
+          "payments",
           "redis",
+          "db",
           "auth"
         ],
         "signal_agreement": {
-          "accusation_top": "payments",
+          "accusation_top": "gateway",
           "recovery_tiebreaker": null,
-          "selected": "payments",
+          "selected": "gateway",
           "suspicion_scores": {
-            "payments": 1.4470588235294117,
-            "gateway": 1.439502257006114,
-            "db": 0.65,
-            "redis": 0.65,
-            "auth": 0.65
+            "gateway": 1.5,
+            "payments": 1.5,
+            "redis": 0.0,
+            "db": 0.0,
+            "auth": 0.0
+          }
+        }
+      },
+      {
+        "scenario": "redis_failure",
+        "category": "kill",
+        "predicted": "auth",
+        "expected": [
+          "redis"
+        ],
+        "correct": false,
+        "correct_lenient": false,
+        "has_red_herrings": false,
+        "seed": 456,
+        "predicted_rank": 4,
+        "confidence": 0.6,
+        "failure_mode": "unknown",
+        "budget_used": 53,
+        "time_seconds": 0.01,
+        "candidates": [
+          "auth",
+          "payments",
+          "gateway",
+          "redis",
+          "user-store"
+        ],
+        "signal_agreement": {
+          "accusation_top": "auth",
+          "recovery_tiebreaker": null,
+          "selected": "auth",
+          "suspicion_scores": {
+            "auth": 0.802469135802469,
+            "payments": 0.763157894736842,
+            "gateway": 0.5078636959370905,
+            "redis": 0.0,
+            "user-store": 0.0,
+            "db": 0.0
+          }
+        }
+      },
+      {
+        "scenario": "slow_burn_cascade",
+        "category": "latency",
+        "predicted": "gateway",
+        "expected": [
+          "db"
+        ],
+        "correct": false,
+        "correct_lenient": false,
+        "has_red_herrings": false,
+        "seed": 142,
+        "predicted_rank": 3,
+        "confidence": 0.6,
+        "failure_mode": "unknown",
+        "budget_used": 43,
+        "time_seconds": 0.05,
+        "candidates": [
+          "gateway",
+          "payments",
+          "db",
+          "auth",
+          "redis"
+        ],
+        "signal_agreement": {
+          "accusation_top": "gateway",
+          "recovery_tiebreaker": null,
+          "selected": "gateway",
+          "suspicion_scores": {
+            "gateway": 1.5,
+            "payments": 1.4701704545454546,
+            "db": 1.0269886363636365,
+            "auth": 2.840909090909091e-05,
+            "redis": 0.0
           }
         }
       }
@@ -159,27 +269,27 @@
       "has_red_herrings": false,
       "seed": 503,
       "predicted_rank": 1,
-      "confidence": 0.6,
+      "confidence": 0.9,
       "failure_mode": "exhaustion",
       "budget_used": 48,
-      "time_seconds": 0.01,
+      "time_seconds": 0.03,
       "candidates": [
         "auth",
         "gateway",
         "redis",
-        "user-store",
-        "payments"
+        "payments",
+        "user-store"
       ],
       "signal_agreement": {
         "accusation_top": "auth",
         "recovery_tiebreaker": null,
         "selected": "auth",
         "suspicion_scores": {
-          "auth": 1.4357798165137616,
-          "gateway": 1.2869102258737892,
-          "redis": 0.65,
-          "user-store": 0.65,
-          "payments": 0.65
+          "auth": 1.491139240506329,
+          "gateway": 1.2155841696648362,
+          "redis": 0.0,
+          "payments": 0.0,
+          "user-store": 0.0
         }
       }
     },
@@ -204,7 +314,7 @@
         "auth",
         "gateway",
         "payments",
-        "db"
+        "user-store"
       ],
       "signal_agreement": {
         "accusation_top": "redis",
@@ -212,11 +322,11 @@
         "selected": "redis",
         "suspicion_scores": {
           "redis": 1.4500000000000002,
-          "auth": 1.3725225225225226,
-          "gateway": 1.1980904522613067,
-          "payments": 0.8264550264550266,
-          "db": 0.65,
-          "user-store": 0.65
+          "auth": 1.2452486253884771,
+          "gateway": 1.1808329791755205,
+          "payments": 0.859375,
+          "user-store": 0.0,
+          "db": 0.0
         }
       }
     },
@@ -241,18 +351,18 @@
         "redis",
         "gateway",
         "auth",
-        "db"
+        "user-store"
       ],
       "signal_agreement": {
         "accusation_top": "payments",
         "recovery_tiebreaker": null,
         "selected": "payments",
         "suspicion_scores": {
-          "payments": 1.5954545454545455,
+          "payments": 1.6676470588235293,
           "redis": 1.4500000000000002,
-          "auth": 0.8892421833598305,
-          "db": 0.65,
-          "user-store": 0.65
+          "auth": 0.9027777777777778,
+          "user-store": 0.0,
+          "db": 0.0
         }
       }
     },
@@ -273,13 +383,13 @@
       "predicted_rank": 1,
       "confidence": 0.6,
       "failure_mode": "exhaustion",
-      "budget_used": 45,
+      "budget_used": 48,
       "time_seconds": 0.01,
       "candidates": [
         "payments",
         "auth",
-        "db",
         "redis",
+        "db",
         "gateway"
       ],
       "signal_agreement": {
@@ -287,11 +397,11 @@
         "recovery_tiebreaker": null,
         "selected": "payments",
         "suspicion_scores": {
-          "payments": 1.7442424242424241,
-          "auth": 1.4666666666666668,
-          "db": 1.4500000000000002,
+          "payments": 1.8,
+          "auth": 1.6131868131868132,
           "redis": 1.4500000000000002,
-          "user-store": 0.7721052631578947
+          "db": 1.4500000000000002,
+          "user-store": 0.7038907849829352
         }
       }
     },
@@ -323,11 +433,11 @@
         "recovery_tiebreaker": null,
         "selected": "payments",
         "suspicion_scores": {
-          "payments": 3.345073940847322,
-          "db": 2.0472222222222225,
-          "gateway": 1.2642543859649122,
-          "redis": 0.65,
-          "auth": 0.65
+          "payments": 2.453125,
+          "db": 1.8,
+          "gateway": 1.1974028588685324,
+          "redis": 0.0,
+          "auth": 0.0
         }
       }
     },
@@ -359,11 +469,11 @@
         "recovery_tiebreaker": null,
         "selected": "db",
         "suspicion_scores": {
-          "db": 2.6,
-          "payments": 1.4361702127659575,
-          "gateway": 1.2851278460918723,
-          "redis": 0.65,
-          "auth": 0.65
+          "db": 1.9500000000000002,
+          "payments": 1.484052204360974,
+          "gateway": 1.208711819108242,
+          "redis": 0.0,
+          "auth": 0.0
         }
       }
     },
@@ -381,8 +491,8 @@
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
-      "budget_used": 44,
-      "time_seconds": 0.01,
+      "budget_used": 47,
+      "time_seconds": 0.02,
       "candidates": [
         "payments",
         "db",
@@ -395,11 +505,11 @@
         "recovery_tiebreaker": null,
         "selected": "payments",
         "suspicion_scores": {
-          "payments": 3.5197892839814235,
-          "db": 1.98968253968254,
-          "gateway": 1.236553675112376,
-          "redis": 0.65,
-          "auth": 0.65
+          "payments": 2.443948779585799,
+          "db": 1.8,
+          "gateway": 1.1578261032722905,
+          "redis": 0.0,
+          "auth": 0.0
         }
       }
     },
@@ -423,21 +533,21 @@
       "candidates": [
         "payments",
         "db",
-        "gateway",
         "auth",
-        "user-store"
+        "gateway",
+        "redis"
       ],
       "signal_agreement": {
         "accusation_top": "payments",
         "recovery_tiebreaker": null,
         "selected": "payments",
         "suspicion_scores": {
-          "payments": 3.0361247947454846,
-          "db": 1.98448275862069,
-          "gateway": 1.2700428396572827,
-          "auth": 1.1106946526736632,
-          "user-store": 0.65,
-          "redis": 0.65
+          "payments": 2.4493243243243246,
+          "db": 1.5185185185185186,
+          "auth": 1.2689591201219108,
+          "gateway": 1.2246933919092076,
+          "redis": 0.0,
+          "user-store": 0.0
         }
       }
     },
@@ -456,26 +566,26 @@
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
-      "budget_used": 45,
+      "budget_used": 46,
       "time_seconds": 0.01,
       "candidates": [
         "db",
         "payments",
         "user-store",
         "gateway",
-        "redis"
+        "auth"
       ],
       "signal_agreement": {
         "accusation_top": "db",
         "recovery_tiebreaker": null,
         "selected": "db",
         "suspicion_scores": {
-          "db": 2.6,
-          "payments": 1.3767515546003166,
+          "db": 1.9500000000000002,
+          "payments": 1.4243019780423847,
           "user-store": 1.3675675675675678,
-          "gateway": 1.2455801363032117,
-          "redis": 0.8514102564102564,
-          "auth": 0.682315233785822
+          "gateway": 1.1549904509243998,
+          "auth": 0.816326530612245,
+          "redis": 0.1433433734939759
         }
       }
     },
@@ -491,96 +601,96 @@
       "has_red_herrings": false,
       "seed": 720,
       "predicted_rank": 1,
-      "confidence": 0.6,
+      "confidence": 0.9,
       "failure_mode": "exhaustion",
       "budget_used": 34,
       "time_seconds": 0.04,
       "candidates": [
         "gateway",
-        "auth",
-        "payments"
+        "payments",
+        "auth"
       ],
       "signal_agreement": {
         "accusation_top": "gateway",
         "recovery_tiebreaker": null,
         "selected": "gateway",
         "suspicion_scores": {
-          "gateway": 0.7791978845306302,
-          "auth": 0.65,
-          "payments": 0.65
+          "gateway": 0.7180401727050872,
+          "payments": 0.0,
+          "auth": 0.0
         }
       }
     },
     {
       "scenario": "ghost_in_the_machine",
       "category": "deployment",
-      "predicted": "payments",
+      "predicted": "db",
       "expected": [
         "payments",
         "redis"
       ],
-      "correct": true,
+      "correct": false,
       "correct_lenient": true,
       "has_red_herrings": true,
       "seed": 1984,
-      "predicted_rank": 1,
+      "predicted_rank": 2,
       "confidence": 0.6,
       "failure_mode": "exhaustion",
-      "budget_used": 52,
-      "time_seconds": 0.01,
+      "budget_used": 50,
+      "time_seconds": 0.02,
       "candidates": [
-        "payments",
         "db",
+        "payments",
         "redis",
         "gateway",
         "auth"
       ],
       "signal_agreement": {
-        "accusation_top": "payments",
+        "accusation_top": "db",
         "recovery_tiebreaker": null,
-        "selected": "payments",
+        "selected": "db",
         "suspicion_scores": {
-          "payments": 3.1913046997945664,
           "db": 2.75,
-          "redis": 2.6,
-          "auth": 0.8934098417666493,
-          "user-store": 0.65
+          "payments": 2.4356697703135555,
+          "redis": 1.9500000000000002,
+          "auth": 0.9298460798460799,
+          "user-store": 0.0
         }
       }
     },
     {
       "scenario": "intermittent_errors",
       "category": "error_injection",
-      "predicted": "payments",
+      "predicted": "gateway",
       "expected": [
         "payments"
       ],
-      "correct": true,
-      "correct_lenient": true,
+      "correct": false,
+      "correct_lenient": false,
       "has_red_herrings": false,
       "seed": 404,
-      "predicted_rank": 1,
+      "predicted_rank": 2,
       "confidence": 0.6,
       "failure_mode": "exhaustion",
       "budget_used": 45,
-      "time_seconds": 0.01,
+      "time_seconds": 0.05,
       "candidates": [
-        "payments",
         "gateway",
-        "db",
+        "payments",
         "redis",
+        "db",
         "auth"
       ],
       "signal_agreement": {
-        "accusation_top": "payments",
+        "accusation_top": "gateway",
         "recovery_tiebreaker": null,
-        "selected": "payments",
+        "selected": "gateway",
         "suspicion_scores": {
+          "gateway": 1.5,
           "payments": 1.5,
-          "gateway": 1.3411719737159244,
-          "db": 0.65,
-          "redis": 0.65,
-          "auth": 0.65
+          "redis": 0.0,
+          "db": 0.0,
+          "auth": 0.0
         }
       }
     },
@@ -599,13 +709,13 @@
       "confidence": 0.9,
       "failure_mode": "unknown",
       "budget_used": 44,
-      "time_seconds": 0.01,
+      "time_seconds": 0.02,
       "candidates": [
         "auth",
         "gateway",
         "redis",
-        "user-store",
-        "payments"
+        "payments",
+        "user-store"
       ],
       "signal_agreement": {
         "accusation_top": "auth",
@@ -614,9 +724,9 @@
         "suspicion_scores": {
           "auth": 1.8,
           "gateway": 1.5,
-          "redis": 0.65,
-          "user-store": 0.65,
-          "payments": 0.65
+          "redis": 0.0,
+          "payments": 0.0,
+          "user-store": 0.0
         }
       }
     },
@@ -633,8 +743,8 @@
       "has_red_herrings": false,
       "seed": 271,
       "predicted_rank": 1,
-      "confidence": 0.9,
-      "failure_mode": "unknown",
+      "confidence": 0.6,
+      "failure_mode": "exhaustion",
       "budget_used": 53,
       "time_seconds": 0.02,
       "candidates": [
@@ -642,18 +752,18 @@
         "auth",
         "gateway",
         "payments",
-        "db"
+        "user-store"
       ],
       "signal_agreement": {
         "accusation_top": "redis",
         "recovery_tiebreaker": null,
         "selected": "redis",
         "suspicion_scores": {
-          "redis": 2.6,
-          "auth": 1.703570378597328,
-          "payments": 1.1060191437296099,
-          "db": 0.65,
-          "user-store": 0.65
+          "redis": 1.9500000000000002,
+          "auth": 1.6686868686868688,
+          "payments": 0.9875032501912432,
+          "user-store": 0.0,
+          "db": 0.0
         }
       }
     },
@@ -678,18 +788,18 @@
         "redis",
         "payments",
         "gateway",
-        "user-store"
+        "auth"
       ],
       "signal_agreement": {
         "accusation_top": "db",
         "recovery_tiebreaker": null,
         "selected": "db",
         "suspicion_scores": {
-          "db": 2.6,
+          "db": 1.9500000000000002,
           "redis": 1.4500000000000002,
-          "payments": 1.3416406448932547,
-          "user-store": 0.6866566716641679,
-          "auth": 0.6643002028397567
+          "payments": 1.3853120907900482,
+          "auth": 0.8240740740740742,
+          "user-store": 0.7901257704481093
         }
       }
     },
@@ -721,48 +831,48 @@
         "recovery_tiebreaker": null,
         "selected": "payments",
         "suspicion_scores": {
-          "payments": 3.4313063063063067,
-          "db": 2.0166666666666666,
-          "gateway": 1.2642722710163112,
-          "redis": 0.65,
-          "auth": 0.65
+          "payments": 2.4527310924369745,
+          "db": 1.8,
+          "gateway": 1.1966269440517068,
+          "redis": 0.0,
+          "auth": 0.0
         }
       }
     },
     {
       "scenario": "redis_failure",
       "category": "kill",
-      "predicted": "redis",
+      "predicted": "auth",
       "expected": [
         "redis"
       ],
-      "correct": true,
-      "correct_lenient": true,
+      "correct": false,
+      "correct_lenient": false,
       "has_red_herrings": false,
       "seed": 456,
-      "predicted_rank": 1,
-      "confidence": 0.9,
-      "failure_mode": "exhaustion",
+      "predicted_rank": 4,
+      "confidence": 0.6,
+      "failure_mode": "unknown",
       "budget_used": 53,
       "time_seconds": 0.01,
       "candidates": [
-        "redis",
-        "gateway",
-        "payments",
         "auth",
-        "db"
+        "payments",
+        "gateway",
+        "redis",
+        "user-store"
       ],
       "signal_agreement": {
-        "accusation_top": "redis",
+        "accusation_top": "auth",
         "recovery_tiebreaker": null,
-        "selected": "redis",
+        "selected": "auth",
         "suspicion_scores": {
-          "redis": 1.4500000000000002,
-          "gateway": 1.0215387060880623,
-          "payments": 0.9449152542372881,
-          "auth": 0.8441692466460269,
-          "db": 0.65,
-          "user-store": 0.65
+          "auth": 0.802469135802469,
+          "payments": 0.763157894736842,
+          "gateway": 0.5078636959370905,
+          "redis": 0.0,
+          "user-store": 0.0,
+          "db": 0.0
         }
       }
     },
@@ -779,26 +889,26 @@
       "seed": 333,
       "predicted_rank": 1,
       "confidence": 0.9,
-      "failure_mode": "external",
+      "failure_mode": "unknown",
       "budget_used": 45,
       "time_seconds": 0.01,
       "candidates": [
         "redis",
         "gateway",
         "auth",
-        "user-store",
-        "payments"
+        "payments",
+        "user-store"
       ],
       "signal_agreement": {
         "accusation_top": "redis",
         "recovery_tiebreaker": null,
         "selected": "redis",
         "suspicion_scores": {
-          "redis": 2.6,
+          "redis": 1.9500000000000002,
           "gateway": 1.5,
           "auth": 1.5,
-          "user-store": 0.65,
-          "payments": 0.65
+          "payments": 0.0,
+          "user-store": 0.0
         }
       }
     },
@@ -823,7 +933,7 @@
         "payments",
         "auth",
         "gateway",
-        "db",
+        "redis",
         "user-store"
       ],
       "signal_agreement": {
@@ -834,45 +944,45 @@
           "payments": 1.8,
           "auth": 1.8,
           "gateway": 1.5,
-          "db": 0.65,
-          "user-store": 0.65,
-          "redis": 0.65
+          "redis": 0.0,
+          "user-store": 0.0,
+          "db": 0.0
         }
       }
     },
     {
       "scenario": "slow_burn_cascade",
       "category": "latency",
-      "predicted": "db",
+      "predicted": "gateway",
       "expected": [
         "db"
       ],
-      "correct": true,
-      "correct_lenient": true,
+      "correct": false,
+      "correct_lenient": false,
       "has_red_herrings": false,
       "seed": 142,
-      "predicted_rank": 1,
-      "confidence": 0.9,
+      "predicted_rank": 3,
+      "confidence": 0.6,
       "failure_mode": "unknown",
-      "budget_used": 48,
-      "time_seconds": 0.01,
+      "budget_used": 43,
+      "time_seconds": 0.05,
       "candidates": [
-        "db",
         "gateway",
         "payments",
+        "db",
         "auth",
         "redis"
       ],
       "signal_agreement": {
-        "accusation_top": "db",
+        "accusation_top": "gateway",
         "recovery_tiebreaker": null,
-        "selected": "db",
+        "selected": "gateway",
         "suspicion_scores": {
-          "db": 2.6035971223021583,
           "gateway": 1.5,
-          "payments": 1.485611510791367,
-          "auth": 0.6571942446043166,
-          "redis": 0.6535971223021583
+          "payments": 1.4701704545454546,
+          "db": 1.0269886363636365,
+          "auth": 2.840909090909091e-05,
+          "redis": 0.0
         }
       }
     },
@@ -891,25 +1001,25 @@
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
-      "budget_used": 40,
-      "time_seconds": 0.01,
+      "budget_used": 42,
+      "time_seconds": 0.03,
       "candidates": [
         "payments",
         "user-store",
-        "gateway",
         "db",
-        "redis"
+        "gateway",
+        "auth"
       ],
       "signal_agreement": {
         "accusation_top": "payments",
         "recovery_tiebreaker": null,
         "selected": "payments",
         "suspicion_scores": {
-          "payments": 3.5387461158299933,
-          "user-store": 1.3641025641025641,
-          "db": 0.9181366459627329,
-          "redis": 0.8114285714285714,
-          "auth": 0.5728239202657808
+          "payments": 2.6913730255164037,
+          "user-store": 1.3789473684210525,
+          "db": 1.3413824076817127,
+          "auth": 0.825242718446602,
+          "redis": 0.0010551640340218714
         }
       }
     },
@@ -933,57 +1043,58 @@
       "time_seconds": 0.01,
       "candidates": [
         "db",
-        "redis",
         "payments",
+        "redis",
         "gateway",
-        "user-store"
+        "auth"
       ],
       "signal_agreement": {
         "accusation_top": "db",
         "recovery_tiebreaker": null,
         "selected": "db",
         "suspicion_scores": {
-          "db": 2.6,
+          "db": 1.9500000000000002,
+          "payments": 1.4617416002613486,
           "redis": 1.4500000000000002,
-          "payments": 1.3890127121869527,
-          "user-store": 0.65,
-          "auth": 0.6345577211394302
+          "auth": 0.7428571428571429,
+          "user-store": 0.0
         }
       }
     },
     {
       "scenario": "traffic_surge",
       "category": "compound",
-      "predicted": "payments",
+      "predicted": "gateway",
       "expected": [
         "gateway"
       ],
-      "correct": false,
-      "correct_lenient": false,
+      "correct": true,
+      "correct_lenient": true,
       "has_red_herrings": false,
       "seed": 314,
-      "predicted_rank": 2,
+      "predicted_rank": 1,
       "confidence": 0.6,
       "failure_mode": "exhaustion",
-      "budget_used": 48,
-      "time_seconds": 0.03,
+      "budget_used": 49,
+      "time_seconds": 0.4,
       "candidates": [
-        "payments",
         "gateway",
-        "db",
+        "payments",
+        "auth",
         "redis",
-        "auth"
+        "user-store"
       ],
       "signal_agreement": {
-        "accusation_top": "payments",
+        "accusation_top": "gateway",
         "recovery_tiebreaker": null,
-        "selected": "payments",
+        "selected": "gateway",
         "suspicion_scores": {
-          "payments": 1.4470588235294117,
-          "gateway": 1.439502257006114,
-          "db": 0.65,
-          "redis": 0.65,
-          "auth": 0.65
+          "gateway": 1.438654272882761,
+          "payments": 1.2566294341938185,
+          "auth": 1.2411706719569369,
+          "redis": 0.0,
+          "user-store": 0.0,
+          "db": 0.0
         }
       }
     },
@@ -1002,7 +1113,7 @@
       "confidence": 0.9,
       "failure_mode": "exhaustion",
       "budget_used": 45,
-      "time_seconds": 0.01,
+      "time_seconds": 0.02,
       "candidates": [
         "user-store",
         "auth",
@@ -1015,11 +1126,11 @@
         "recovery_tiebreaker": null,
         "selected": "user-store",
         "suspicion_scores": {
-          "user-store": 2.6,
-          "auth": 1.4665902166843527,
-          "gateway": 1.3257070220529095,
-          "redis": 0.65,
-          "payments": 0.65
+          "user-store": 1.9500000000000002,
+          "auth": 1.4876510772464528,
+          "gateway": 1.2549770608537107,
+          "redis": 0.0,
+          "payments": 0.0
         }
       }
     },
@@ -1044,8 +1155,8 @@
       "time_seconds": 0.01,
       "candidates": [
         "db",
-        "redis",
         "auth",
+        "redis",
         "payments",
         "gateway"
       ],
@@ -1054,11 +1165,11 @@
         "recovery_tiebreaker": null,
         "selected": "db",
         "suspicion_scores": {
-          "db": 2.6,
+          "db": 1.9500000000000002,
+          "auth": 1.5622950819672132,
           "redis": 1.4500000000000002,
-          "auth": 1.3875706214689267,
-          "payments": 1.242432942334509,
-          "user-store": 0.5034945485043332
+          "payments": 1.27912368193745,
+          "user-store": 0.6124279688706706
         }
       }
     }

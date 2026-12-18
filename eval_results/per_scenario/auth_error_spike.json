@@ -10,27 +10,27 @@
   "has_red_herrings": false,
   "seed": 503,
   "predicted_rank": 1,
-  "confidence": 0.6,
+  "confidence": 0.9,
   "failure_mode": "exhaustion",
   "budget_used": 48,
-  "time_seconds": 0.01,
+  "time_seconds": 0.03,
   "candidates": [
     "auth",
     "gateway",
     "redis",
-    "user-store",
-    "payments"
+    "payments",
+    "user-store"
   ],
   "signal_agreement": {
     "accusation_top": "auth",
     "recovery_tiebreaker": null,
     "selected": "auth",
     "suspicion_scores": {
-      "auth": 1.4357798165137616,
-      "gateway": 1.2869102258737892,
-      "redis": 0.65,
-      "user-store": 0.65,
-      "payments": 0.65
+      "auth": 1.491139240506329,
+      "gateway": 1.2155841696648362,
+      "redis": 0.0,
+      "payments": 0.0,
+      "user-store": 0.0
     }
   }
 }

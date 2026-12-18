@@ -215,116 +215,114 @@ class SimulationEngine:
         trace_id: str,
         method: str,
         url: str,
-        parent_span_id: str = "",
     ) -> bool:
-        has_error = False
-        prev_span_id = parent_span_id
+        """Generate one request's spans depth-first along ``path``.
 
-        for i, svc_name in enumerate(path):
-            config = self.configs[svc_name]
-            state = self.states[svc_name]
+        Causality follows real RPC semantics: a service fails on its own with
+        its *own* error probability (dead, exhausted or fault-injected), in
+        which case it never calls downstream; otherwise it calls the next hop
+        and fails if that call failed (error propagates up) or was too slow
+        (timeout). Parent spans enclose their children in time.
+        """
+        is_error, _ = self._call(path, 0, trace_id, method, url, "", 0.0)
+        if is_error:
+            self.error_trace_ids.add(trace_id)
+        return not is_error
 
-            span_id = self._gen_span_id()
-            svc_method, svc_url = self.rng.choice(
-                HTTP_ENDPOINTS.get(svc_name, [("GET", "/")])
-            )
-            if i == 0:
-                svc_method = method
-                svc_url = url
+    def _call(
+        self,
+        path: list[str],
+        i: int,
+        trace_id: str,
+        method: str,
+        url: str,
+        parent_span_id: str,
+        start_offset_ms: float,
+    ) -> tuple[bool, float]:
+        svc_name = path[i]
+        config = self.configs[svc_name]
+        state = self.states[svc_name]
 
-            latency_ms = config.base_latency_ms * state.latency_multiplier
-            latency_ms *= state.fault_latency_multiplier
-            latency_ms += self.rng.gauss(0, max(1, latency_ms * 0.1))
-            latency_ms = max(0.1, latency_ms)
+        span_id = self._gen_span_id()
+        svc_method, svc_url = self.rng.choice(
+            HTTP_ENDPOINTS.get(svc_name, [("GET", "/")])
+        )
+        if i == 0:
+            svc_method = method
+            svc_url = url
 
-            conn_weight = max(1, int(latency_ms / TICK_MS))
-            state.connections += conn_weight
+        own_latency = config.base_latency_ms * state.latency_multiplier
+        own_latency *= state.fault_latency_multiplier
+        own_latency += self.rng.gauss(0, max(1, own_latency * 0.1))
+        own_latency = max(0.1, own_latency)
 
-            if state.status == ServiceStatus.DEAD:
-                status_code = 503
-                error_msg = "service unavailable"
-                is_error = True
-            elif self.rng.random() < (state.error_rate + state.fault_error_boost):
-                if state.connections >= config.max_connections:
-                    status_code = 503
-                    error_msg = "connection pool exhausted"
-                else:
-                    status_code = 500
-                    error_msg = "internal server error"
-                is_error = True
+        conn_weight = max(1, int(own_latency / TICK_MS))
+        state.connections += conn_weight
+
+        wt = self._wall_time(svc_name)
+        start_ns = int((wt + start_offset_ms) * 1_000_000)
+
+        own_error_p = max(0.0, state.error_rate - state.dep_error_rate) + state.fault_error_boost
+        downstream = path[i + 1] if i + 1 < len(path) else ""
+        duration = own_latency
+
+        if state.status == ServiceStatus.DEAD:
+            status_code, error_msg, is_error = 503, "service unavailable", True
+        elif self.rng.random() < own_error_p:
+            if state.connections >= config.max_connections:
+                status_code, error_msg = 503, "connection pool exhausted"
             else:
-                status_code = 200
-                error_msg = ""
-                is_error = False
-
-            wt = self._wall_time(svc_name)
-            start_ns = wt * 1_000_000
-            end_ns = start_ns + int(latency_ms * 1_000_000)
-
-            span = SpanData(
-                trace_id=trace_id,
-                span_id=span_id,
-                parent_span_id=prev_span_id,
-                service_name=svc_name,
-                pod_name=config.pod_name,
-                operation=f"{svc_method} {svc_url}",
-                start_time_ns=start_ns,
-                end_time_ns=end_ns,
-                status_code="STATUS_CODE_ERROR" if is_error else "STATUS_CODE_OK",
-                status_message=error_msg,
-                http_method=svc_method,
-                http_status_code=status_code,
-                http_url=svc_url,
-                is_error=is_error,
+                status_code, error_msg = 500, "internal server error"
+            is_error = True
+        elif downstream:
+            child_err, child_dur = self._call(
+                path, i + 1, trace_id, method, url, span_id,
+                start_offset_ms + own_latency / 2,
             )
-            self.all_spans.append(span)
+            duration = own_latency + child_dur
+            timeout_p = min(1.0, max(0.0, (child_dur - 100) / 500))
+            if child_err:
+                status_code, error_msg, is_error = 502, f"upstream {downstream} failed", True
+            elif timeout_p > 0 and self.rng.random() < timeout_p:
+                status_code, error_msg, is_error = 504, f"upstream {downstream} timeout", True
+            else:
+                status_code, error_msg, is_error = 200, "", False
+        else:
+            status_code, error_msg, is_error = 200, "", False
 
-            if is_error:
-                self.error_trace_ids.add(trace_id)
-                has_error = True
-                downstream = path[i + 1] if i + 1 < len(path) else ""
-                log_lines = self.log_emitter.emit_request_log(
-                    wt, config, state, svc_method, svc_url, status_code,
-                    latency_ms, trace_id, error_msg, downstream,
-                )
-                self.log_buffers[svc_name].extend(log_lines)
-                break
+        duration = min(duration, 30_000.0)
+        span = SpanData(
+            trace_id=trace_id,
+            span_id=span_id,
+            parent_span_id=parent_span_id,
+            service_name=svc_name,
+            pod_name=config.pod_name,
+            operation=f"{svc_method} {svc_url}",
+            start_time_ns=start_ns,
+            end_time_ns=start_ns + int(duration * 1_000_000),
+            status_code="STATUS_CODE_ERROR" if is_error else "STATUS_CODE_OK",
+            status_message=error_msg,
+            http_method=svc_method,
+            http_status_code=status_code,
+            http_url=svc_url,
+            is_error=is_error,
+        )
+        self.all_spans.append(span)
 
-            if i == 0 and svc_name == "gateway":
-                log_lines = self.log_emitter.emit_request_log(
-                    wt, config, state, svc_method, svc_url, status_code,
-                    latency_ms, trace_id,
-                )
-                self.log_buffers[svc_name].extend(log_lines)
-
-            prev_span_id = span_id
-
-        if has_error and len(path) > 1:
-            failing_idx = min(
-                len(path) - 1,
-                next(
-                    (j for j, s in enumerate(path)
-                     if self.states[s].status in (ServiceStatus.FAILING, ServiceStatus.DEAD)),
-                    len(path) - 1,
-                ),
+        if is_error:
+            log_lines = self.log_emitter.emit_request_log(
+                wt, config, state, svc_method, svc_url, status_code,
+                duration, trace_id, error_msg, downstream,
             )
-            for j in range(failing_idx):
-                caller = path[j]
-                called = path[failing_idx]
-                if caller == "gateway":
-                    wt = self._wall_time(caller)
-                    cfg = self.configs[caller]
-                    st = self.states[caller]
-                    lines = self.log_emitter.emit_request_log(
-                        wt, cfg, st, method, url, 504,
-                        cfg.base_latency_ms * st.latency_multiplier * 5,
-                        trace_id,
-                        f"upstream {called} failed",
-                        called,
-                    )
-                    self.log_buffers[caller].extend(lines)
+            self.log_buffers[svc_name].extend(log_lines)
+        elif i == 0 and svc_name == "gateway":
+            log_lines = self.log_emitter.emit_request_log(
+                wt, config, state, svc_method, svc_url, status_code,
+                duration, trace_id,
+            )
+            self.log_buffers[svc_name].extend(log_lines)
 
-        return not has_error
+        return is_error, duration
 
     def _apply_physics(self) -> None:
         for name, state in self.states.items():
@@ -337,6 +335,7 @@ class SimulationEngine:
                     state.memory = 0.2
                     state.connections = 0
                     state.error_rate = 0.0
+                    state.dep_error_rate = 0.0
                     state.latency_multiplier = 1.0
                     state.restart_count += 1
                     state.revived_at_ms = self.time_ms
@@ -389,9 +388,9 @@ class SimulationEngine:
                     * dep_state.fault_latency_multiplier
                 )
                 if dep_latency_ms > 100:
-                    state.error_rate = min(
-                        1.0, state.error_rate + (dep_latency_ms - 100) / 500,
-                    )
+                    inc = (dep_latency_ms - 100) / 500
+                    state.error_rate = min(1.0, state.error_rate + inc)
+                    state.dep_error_rate += inc
                     state.connections += int(dep_latency_ms / TICK_MS)
 
             for dep_name in config.dependencies:
@@ -402,6 +401,7 @@ class SimulationEngine:
                     else:
                         dep_err = dep_state.error_rate + dep_state.fault_error_boost
                     state.error_rate = min(1.0, state.error_rate + dep_err * 0.25)
+                    state.dep_error_rate += dep_err * 0.25
 
             if state.status == ServiceStatus.FAILING:
                 state.failing_ticks += 1
@@ -442,6 +442,7 @@ class SimulationEngine:
             state.connections = max(0, state.connections - DRAIN_RATE)
             state.cpu = max(0.05, state.cpu * 0.92)
             state.error_rate = max(0, state.error_rate * 0.88)
+            state.dep_error_rate = min(state.dep_error_rate * 0.88, state.error_rate)
             if state.cpu <= 0.9:
                 state.latency_multiplier = max(1.0, state.latency_multiplier * 0.92)
 

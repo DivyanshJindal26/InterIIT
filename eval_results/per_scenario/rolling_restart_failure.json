@@ -19,7 +19,7 @@
     "payments",
     "auth",
     "gateway",
-    "db",
+    "redis",
     "user-store"
   ],
   "signal_agreement": {
@@ -30,9 +30,9 @@
       "payments": 1.8,
       "auth": 1.8,
       "gateway": 1.5,
-      "db": 0.65,
-      "user-store": 0.65,
-      "redis": 0.65
+      "redis": 0.0,
+      "user-store": 0.0,
+      "db": 0.0
     }
   }
 }

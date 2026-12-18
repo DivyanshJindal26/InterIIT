@@ -19,18 +19,18 @@
     "redis",
     "payments",
     "gateway",
-    "user-store"
+    "auth"
   ],
   "signal_agreement": {
     "accusation_top": "db",
     "recovery_tiebreaker": null,
     "selected": "db",
     "suspicion_scores": {
-      "db": 2.6,
+      "db": 1.9500000000000002,
       "redis": 1.4500000000000002,
-      "payments": 1.3416406448932547,
-      "user-store": 0.6866566716641679,
-      "auth": 0.6643002028397567
+      "payments": 1.3853120907900482,
+      "auth": 0.8240740740740742,
+      "user-store": 0.7901257704481093
     }
   }
 }

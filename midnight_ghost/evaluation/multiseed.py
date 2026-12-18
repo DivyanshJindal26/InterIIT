@@ -66,7 +66,8 @@ def apply_jitter(scenario: ScenarioConfig, rng: random.Random, jitter: float) ->
             f.params[key] = scaled
 
 
-def run_one(name: str, seed: int, jitter: float, out_root: str) -> dict:
+def generate(name: str, seed: int, jitter: float, out_root: str) -> str:
+    """Simulate and ingest one scenario variant; returns its directory."""
     scenario = get_scenario(name)
     scenario.seed = seed
     apply_jitter(scenario, random.Random(f'{name}:{seed}'), jitter)
@@ -77,7 +78,11 @@ def run_one(name: str, seed: int, jitter: float, out_root: str) -> dict:
         engine.write_output(out_root)
         scenario_dir = os.path.join(out_root, name)
         run_ingestion(scenario_dir)
+    return scenario_dir
 
+
+def run_one(name: str, seed: int, jitter: float, out_root: str) -> dict:
+    scenario_dir = generate(name, seed, jitter, out_root)
     result = evaluate_scenario(name, scenario_dir)
     result['seed'] = seed
     result['jitter'] = jitter

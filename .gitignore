@@ -1,11 +1,11 @@
-__pycache__/
+*.egg-info/
 *.pyc
 *.pyo
-output/
+.eggs/
+__pycache__/
+build/
+dist/
 event_store/
 indexes/
-*.egg-info/
-dist/
-build/
-.eggs/
+output/
 output_multiseed/
