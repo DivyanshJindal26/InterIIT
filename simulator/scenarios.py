@@ -101,12 +101,16 @@ def traffic_surge() -> ScenarioConfig:
         name="traffic_surge",
         duration_ms=120_000,
         seed=314,
-        request_rate=50.0,
+        request_rate=5.0,
         description="10x traffic spike overwhelms all frontend services simultaneously",
         faults=[
             FaultEvent(
-                time_ms=60_000, target="gateway", fault_type="latency_spike",
-                params={"multiplier": 1},
+                time_ms=10_000, target="gateway", fault_type="traffic_change",
+                params={"rate_multiplier": 10},
+            ),
+            FaultEvent(
+                time_ms=60_000, target="gateway", fault_type="traffic_change",
+                params={"rate_multiplier": 1},
             ),
         ],
     )
@@ -947,18 +951,11 @@ SCENARIOS: dict[str, callable] = {
 
 # Ground-truth labels for faults that are NOT root causes. Keyed by scenario,
 # then (time_ms, target, fault_type). Every fault not listed here is either a
-# root cause or a recovery event (see resolve_role); an entry may also force
-# "root_cause" where the default inference would be wrong. Labels follow each
+# root cause or a recovery event (see resolve_role). Labels follow each
 # scenario's docstring.
 RH = "red_herring"
 IND = "induced"
 FAULT_ROLES: dict[str, dict[tuple[int, str, str], str]] = {
-    # No real fault: load is 50 RPS for the whole run and this event is a
-    # no-op. Excess traffic enters at the gateway, so it is the labelled root.
-    # TODO: model an actual surge (rate change at 10s / 60s).
-    "traffic_surge": {
-        (60_000, "gateway", "latency_spike"): "root_cause",
-    },
     # Payments kill emulates an OOM caused by the redis outage's retry storm.
     "cascading_kill": {
         (30_000, "payments", "kill"): IND,
@@ -1012,6 +1009,8 @@ def _is_recovery(fault: FaultEvent) -> bool:
     if fault.fault_type == "latency_spike" and p.get("multiplier") == 1:
         return True
     if fault.fault_type == "error_injection" and p.get("error_rate") == 0.0:
+        return True
+    if fault.fault_type == "traffic_change" and p.get("rate_multiplier", 1) <= 1:
         return True
     return False
 

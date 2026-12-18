@@ -14,11 +14,11 @@
   "confidence": 0.9,
   "failure_mode": "exhaustion",
   "budget_used": 40,
-  "time_seconds": 0.02,
+  "time_seconds": 0.01,
   "candidates": [
     "payments",
-    "gateway",
     "user-store",
+    "gateway",
     "db",
     "redis"
   ],
@@ -27,12 +27,11 @@
     "recovery_tiebreaker": null,
     "selected": "payments",
     "suspicion_scores": {
-      "payments": 3.6413489592789623,
-      "gateway": 1.5,
-      "user-store": 1.3789473684210525,
-      "db": 0.8973429951690821,
-      "redis": 0.7979738562091503,
-      "auth": 0.5764933880528956
+      "payments": 3.5387461158299933,
+      "user-store": 1.3641025641025641,
+      "db": 0.9181366459627329,
+      "redis": 0.8114285714285714,
+      "auth": 0.5728239202657808
     }
   }
 }

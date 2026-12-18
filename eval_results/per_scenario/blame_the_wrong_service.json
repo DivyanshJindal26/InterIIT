@@ -19,7 +19,7 @@
     "auth",
     "gateway",
     "payments",
-    "user-store"
+    "db"
   ],
   "signal_agreement": {
     "accusation_top": "redis",
@@ -30,8 +30,8 @@
       "auth": 1.3725225225225226,
       "gateway": 1.1980904522613067,
       "payments": 0.8264550264550266,
-      "user-store": 0.65,
-      "db": 0.65
+      "db": 0.65,
+      "user-store": 0.65
     }
   }
 }

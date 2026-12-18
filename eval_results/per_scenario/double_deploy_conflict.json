@@ -13,13 +13,13 @@
   "predicted_rank": 1,
   "confidence": 0.9,
   "failure_mode": "exhaustion",
-  "budget_used": 49,
+  "budget_used": 53,
   "time_seconds": 0.01,
   "candidates": [
     "payments",
+    "db",
     "gateway",
     "auth",
-    "db",
     "user-store"
   ],
   "signal_agreement": {
@@ -27,10 +27,10 @@
     "recovery_tiebreaker": null,
     "selected": "payments",
     "suspicion_scores": {
-      "payments": 3.0457823426573425,
-      "gateway": 1.2702888583218708,
-      "auth": 1.104895104895105,
-      "db": 0.9258207070707071,
+      "payments": 3.0361247947454846,
+      "db": 1.98448275862069,
+      "gateway": 1.2700428396572827,
+      "auth": 1.1106946526736632,
       "user-store": 0.65,
       "redis": 0.65
     }

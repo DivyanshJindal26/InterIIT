@@ -41,6 +41,7 @@ class SimulationEngine:
     ):
         self.rng = random.Random(scenario.seed)
         self.scenario = scenario
+        self.traffic_multiplier = 1.0
         self.time_ms = 0
         self.tick_count = 0
         self.pad_logs = pad_logs
@@ -175,6 +176,10 @@ class SimulationEngine:
             rate = params.get("error_rate", 0.5)
             state.fault_error_boost = rate
 
+        elif fault.fault_type == "traffic_change":
+            # External load change arriving at the entry point.
+            self.traffic_multiplier = params.get("rate_multiplier", 1.0)
+
         elif fault.fault_type == "kill":
             state.status = ServiceStatus.DEAD
             state.dead_since_ms = self.time_ms
@@ -191,8 +196,9 @@ class SimulationEngine:
         self.active_faults.append(fault)
 
     def _generate_requests(self) -> None:
-        n_requests = int(self.scenario.request_rate)
-        frac = self.scenario.request_rate - n_requests
+        rate = self.scenario.request_rate * self.traffic_multiplier
+        n_requests = int(rate)
+        frac = rate - n_requests
         if self.rng.random() < frac:
             n_requests += 1
 
@@ -430,6 +436,9 @@ class SimulationEngine:
                 state.memory = max(0.3, state.memory * 0.85)
                 state.cpu = min(1.0, state.cpu + 0.05)
 
+            # Connections beyond the limit are rejected (counted as errors via
+            # the exhaustion rule above), not queued forever.
+            state.connections = min(state.connections, config.max_connections)
             state.connections = max(0, state.connections - DRAIN_RATE)
             state.cpu = max(0.05, state.cpu * 0.92)
             state.error_rate = max(0, state.error_rate * 0.88)

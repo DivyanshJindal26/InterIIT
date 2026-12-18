@@ -11,14 +11,14 @@
   "has_red_herrings": true,
   "seed": 1984,
   "predicted_rank": 1,
-  "confidence": 0.9,
+  "confidence": 0.6,
   "failure_mode": "exhaustion",
-  "budget_used": 48,
-  "time_seconds": 0.02,
+  "budget_used": 52,
+  "time_seconds": 0.01,
   "candidates": [
     "payments",
-    "redis",
     "db",
+    "redis",
     "gateway",
     "auth"
   ],
@@ -27,10 +27,10 @@
     "recovery_tiebreaker": null,
     "selected": "payments",
     "suspicion_scores": {
-      "payments": 3.2053360686590313,
+      "payments": 3.1913046997945664,
+      "db": 2.75,
       "redis": 2.6,
-      "db": 1.5894736842105264,
-      "auth": 0.9023255813953489,
+      "auth": 0.8934098417666493,
       "user-store": 0.65
     }
   }

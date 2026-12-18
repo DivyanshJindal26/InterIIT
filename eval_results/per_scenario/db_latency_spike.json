@@ -18,8 +18,8 @@
     "db",
     "payments",
     "gateway",
-    "auth",
-    "redis"
+    "redis",
+    "auth"
   ],
   "signal_agreement": {
     "accusation_top": "db",
@@ -29,8 +29,8 @@
       "db": 2.6,
       "payments": 1.4361702127659575,
       "gateway": 1.2851278460918723,
-      "auth": 0.65,
-      "redis": 0.65
+      "redis": 0.65,
+      "auth": 0.65
     }
   }
 }

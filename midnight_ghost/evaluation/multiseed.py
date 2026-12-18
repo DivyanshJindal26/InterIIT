@@ -33,6 +33,7 @@ MAGNITUDE_PARAMS = {
     'error_rate': 0.0,
     'leak_rate_mb_per_sec': 0,
     'connection_pool_size': None,
+    'rate_multiplier': 1,
 }
 
 
@@ -58,7 +59,7 @@ def apply_jitter(scenario: ScenarioConfig, rng: random.Random, jitter: float) ->
             scaled = val * rng.uniform(1 - jitter, 1 + jitter)
             if key == 'error_rate':
                 scaled = min(max(scaled, 0.01), 1.0)
-            elif key == 'multiplier':
+            elif key in ('multiplier', 'rate_multiplier'):
                 scaled = max(scaled, 1.5)
             if isinstance(val, int) and not isinstance(val, bool):
                 scaled = int(round(scaled))

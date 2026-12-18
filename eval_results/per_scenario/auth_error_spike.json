@@ -17,9 +17,9 @@
   "candidates": [
     "auth",
     "gateway",
-    "payments",
+    "redis",
     "user-store",
-    "redis"
+    "payments"
   ],
   "signal_agreement": {
     "accusation_top": "auth",
@@ -28,9 +28,9 @@
     "suspicion_scores": {
       "auth": 1.4357798165137616,
       "gateway": 1.2869102258737892,
-      "payments": 0.65,
+      "redis": 0.65,
       "user-store": 0.65,
-      "redis": 0.65
+      "payments": 0.65
     }
   }
 }

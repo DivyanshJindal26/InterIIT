@@ -19,8 +19,8 @@
     "payments",
     "auth",
     "gateway",
-    "user-store",
-    "db"
+    "db",
+    "user-store"
   ],
   "signal_agreement": {
     "accusation_top": "payments",
@@ -30,8 +30,8 @@
       "payments": 1.8,
       "auth": 1.8,
       "gateway": 1.5,
-      "user-store": 0.65,
       "db": 0.65,
+      "user-store": 0.65,
       "redis": 0.65
     }
   }

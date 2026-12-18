@@ -1,36 +1,36 @@
 {
   "scenario": "traffic_surge",
-  "category": "latency",
-  "predicted": "gateway",
+  "category": "compound",
+  "predicted": "payments",
   "expected": [
     "gateway"
   ],
-  "correct": true,
-  "correct_lenient": true,
+  "correct": false,
+  "correct_lenient": false,
   "has_red_herrings": false,
   "seed": 314,
-  "predicted_rank": 1,
+  "predicted_rank": 2,
   "confidence": 0.6,
   "failure_mode": "exhaustion",
   "budget_used": 48,
-  "time_seconds": 0.93,
+  "time_seconds": 0.03,
   "candidates": [
-    "gateway",
     "payments",
-    "auth",
+    "gateway",
     "db",
-    "redis"
+    "redis",
+    "auth"
   ],
   "signal_agreement": {
-    "accusation_top": "gateway",
+    "accusation_top": "payments",
     "recovery_tiebreaker": null,
-    "selected": "gateway",
+    "selected": "payments",
     "suspicion_scores": {
-      "gateway": 1.5,
-      "payments": 1.472768532526475,
-      "auth": 0.65,
+      "payments": 1.4470588235294117,
+      "gateway": 1.439502257006114,
       "db": 0.65,
-      "redis": 0.65
+      "redis": 0.65,
+      "auth": 0.65
     }
   }
 }
