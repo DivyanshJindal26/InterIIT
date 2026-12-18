@@ -5,17 +5,18 @@
   "expected": [
     "auth",
     "db",
-    "gateway",
     "payments",
-    "redis",
-    "user-store"
+    "redis"
   ],
   "correct": true,
+  "correct_lenient": true,
+  "has_red_herrings": true,
+  "seed": 4242,
   "predicted_rank": 1,
   "confidence": 0.9,
   "failure_mode": "unknown",
   "budget_used": 49,
-  "time_seconds": 0.02,
+  "time_seconds": 0.01,
   "candidates": [
     "db",
     "redis",

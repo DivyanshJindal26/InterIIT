@@ -8,3 +8,4 @@ indexes/
 dist/
 build/
 .eggs/
+output_multiseed/

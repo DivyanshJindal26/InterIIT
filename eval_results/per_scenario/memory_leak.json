@@ -6,6 +6,9 @@
     "auth"
   ],
   "correct": true,
+  "correct_lenient": true,
+  "has_red_herrings": false,
+  "seed": 123,
   "predicted_rank": 1,
   "confidence": 0.9,
   "failure_mode": "unknown",

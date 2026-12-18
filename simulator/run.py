@@ -23,6 +23,10 @@ def main() -> None:
         help="List available scenarios",
     )
     parser.add_argument(
+        "--all", action="store_true",
+        help="Run every scenario",
+    )
+    parser.add_argument(
         "--output", "-o", default="output",
         help="Output directory (default: output)",
     )
@@ -59,8 +63,17 @@ def main() -> None:
             print(f"  {name}: {scenario.description}")
         return
 
+    if args.all:
+        for name in list_scenarios():
+            run_one(name, args)
+        return
+
+    run_one(args.scenario, args)
+
+
+def run_one(name: str, args: argparse.Namespace) -> None:
     try:
-        scenario = get_scenario(args.scenario)
+        scenario = get_scenario(name)
     except ValueError as e:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)

@@ -6,17 +6,20 @@
     "payments"
   ],
   "correct": true,
+  "correct_lenient": true,
+  "has_red_herrings": false,
+  "seed": 808,
   "predicted_rank": 1,
   "confidence": 0.9,
   "failure_mode": "exhaustion",
   "budget_used": 44,
-  "time_seconds": 0.02,
+  "time_seconds": 0.01,
   "candidates": [
     "payments",
     "gateway",
     "db",
-    "redis",
-    "auth"
+    "auth",
+    "redis"
   ],
   "signal_agreement": {
     "accusation_top": "payments",
@@ -26,8 +29,8 @@
       "payments": 3.3189102564102564,
       "gateway": 1.2651373283395755,
       "db": 1.0316951566951567,
-      "redis": 0.65,
-      "auth": 0.65
+      "auth": 0.65,
+      "redis": 0.65
     }
   }
 }

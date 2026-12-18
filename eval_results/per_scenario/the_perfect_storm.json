@@ -3,19 +3,18 @@
   "category": "deployment",
   "predicted": "payments",
   "expected": [
-    "auth",
     "db",
-    "gateway",
-    "payments",
-    "redis",
-    "user-store"
+    "payments"
   ],
   "correct": true,
+  "correct_lenient": true,
+  "has_red_herrings": true,
+  "seed": 7777,
   "predicted_rank": 1,
   "confidence": 0.9,
   "failure_mode": "exhaustion",
   "budget_used": 40,
-  "time_seconds": 0.03,
+  "time_seconds": 0.02,
   "candidates": [
     "payments",
     "gateway",

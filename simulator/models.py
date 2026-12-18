@@ -65,6 +65,14 @@ class FaultEvent:
     target: str
     fault_type: str
     params: dict = field(default_factory=dict)
+    # Ground-truth role of this fault for RCA evaluation:
+    #   "root_cause"  - a fault that genuinely drives the incident
+    #   "red_herring" - an unrelated concurrent fault (noise)
+    #   "induced"     - injected to emulate a downstream consequence of the
+    #                   root cause (e.g. an OOM caused by a retry storm)
+    #   "recovery"    - restores normal behaviour (rollback, multiplier=1, ...)
+    # Empty means "infer": recovery if it restores defaults, else root_cause.
+    role: str = ""
 
 
 @dataclass

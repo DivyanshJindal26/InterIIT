@@ -6,17 +6,20 @@
     "db"
   ],
   "correct": true,
+  "correct_lenient": true,
+  "has_red_herrings": false,
+  "seed": 789,
   "predicted_rank": 1,
   "confidence": 0.9,
   "failure_mode": "exhaustion",
   "budget_used": 45,
-  "time_seconds": 0.02,
+  "time_seconds": 0.01,
   "candidates": [
     "db",
     "payments",
     "gateway",
-    "redis",
-    "auth"
+    "auth",
+    "redis"
   ],
   "signal_agreement": {
     "accusation_top": "db",
@@ -26,8 +29,8 @@
       "db": 2.6,
       "payments": 1.4361702127659575,
       "gateway": 1.2851278460918723,
-      "redis": 0.65,
-      "auth": 0.65
+      "auth": 0.65,
+      "redis": 0.65
     }
   }
 }

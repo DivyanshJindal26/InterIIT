@@ -7,6 +7,9 @@
     "payments"
   ],
   "correct": true,
+  "correct_lenient": true,
+  "has_red_herrings": false,
+  "seed": 161,
   "predicted_rank": 1,
   "confidence": 0.6,
   "failure_mode": "unknown",
@@ -16,7 +19,7 @@
     "payments",
     "auth",
     "gateway",
-    "redis",
+    "user-store",
     "db"
   ],
   "signal_agreement": {
@@ -27,9 +30,9 @@
       "payments": 1.8,
       "auth": 1.8,
       "gateway": 1.5,
-      "redis": 0.65,
+      "user-store": 0.65,
       "db": 0.65,
-      "user-store": 0.65
+      "redis": 0.65
     }
   }
 }

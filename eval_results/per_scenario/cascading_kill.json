@@ -3,11 +3,13 @@
   "category": "kill",
   "predicted": "payments",
   "expected": [
-    "payments",
     "redis"
   ],
-  "correct": true,
-  "predicted_rank": 1,
+  "correct": false,
+  "correct_lenient": true,
+  "has_red_herrings": true,
+  "seed": 999,
+  "predicted_rank": 2,
   "confidence": 0.6,
   "failure_mode": "exhaustion",
   "budget_used": 53,
@@ -17,7 +19,7 @@
     "redis",
     "gateway",
     "auth",
-    "db"
+    "user-store"
   ],
   "signal_agreement": {
     "accusation_top": "payments",
@@ -27,8 +29,8 @@
       "payments": 1.5954545454545455,
       "redis": 1.4500000000000002,
       "auth": 0.8892421833598305,
-      "db": 0.65,
-      "user-store": 0.65
+      "user-store": 0.65,
+      "db": 0.65
     }
   }
 }

@@ -6,11 +6,14 @@
     "auth"
   ],
   "correct": true,
+  "correct_lenient": true,
+  "has_red_herrings": false,
+  "seed": 503,
   "predicted_rank": 1,
   "confidence": 0.6,
   "failure_mode": "exhaustion",
   "budget_used": 48,
-  "time_seconds": 0.02,
+  "time_seconds": 0.01,
   "candidates": [
     "auth",
     "gateway",

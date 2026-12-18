@@ -1,18 +1,21 @@
 Midnight Ghost Evaluation Summary
-Generated: 2026-09-16T14:02:37.996749+00:00
+Generated: 2026-12-18T16:08:01.620421+00:00
 Scenarios: 25
 
-Top-1 Accuracy: 100.0% (25/25)
+Top-1 Accuracy: 96.0% (24/25)
+Top-1 Lenient (any injected fault counts): 100.0% (25/25)
+  clean scenarios: 100.0% (n=16)
+  noisy scenarios: 88.9% (n=9)
 Top-3 Accuracy: 100.0% (25/25)
-MRR: 1.000
+MRR: 0.980
 
 Per-Category:
-  compound             100% (5/5)
+  compound             100% (3/3)
   deployment           100% (6/6)
   error_injection      100% (2/2)
-  exhaustion           100% (5/5)
-  kill                 100% (3/3)
-  latency              100% (4/4)
+  exhaustion           100% (3/3)
+  kill                 80% (4/5)
+  latency              100% (6/6)
 
 Budget: mean=47 max=53 min=34
-Time: mean=0.07s max=1.15s
+Time: mean=0.05s max=0.93s

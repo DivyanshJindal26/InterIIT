@@ -1,6 +1,6 @@
 # Midnight Ghost
 
-Autonomous RCA (Root Cause Analysis) system for microservice cascade failures. Includes a physics-based simulator that generates format-realistic telemetry, a streaming ingestion pipeline that builds a queryable event store, and a multi-phase analysis engine that identifies root causes with 100% accuracy across 25 scenarios.
+Autonomous RCA (Root Cause Analysis) system for microservice cascade failures. Includes a physics-based simulator that generates format-realistic telemetry, a streaming ingestion pipeline that builds a queryable event store, and a multi-phase analysis engine for identifying root causes, evaluated across 25 scenarios (see [Results](#results)).
 
 ## Quick Start
 
@@ -85,6 +85,25 @@ python3 -m midnight_ghost.evaluation -f deployment_cascade,memory_leak -v
 python3 -m midnight_ghost.evaluation --skip-ingest -v
 ```
 
+### Multi-Seed Robustness Evaluation
+
+Regenerates every scenario under N seeds, optionally scaling each fault's magnitude by U(1-j, 1+j) and shifting the fault timeline as one block by up to j × first-onset. Telemetry is deleted after each run unless `--keep` is given.
+
+```bash
+python3 -m midnight_ghost.evaluation.multiseed --seeds 10              # seed noise only
+python3 -m midnight_ghost.evaluation.multiseed --seeds 10 --jitter 0.2 # ±20% fault jitter
+```
+
+Results go to `eval_results/multiseed/`.
+
+### Scoring
+
+Every fault in `ground_truth.json` carries a `role`. Labels live in `FAULT_ROLES` in `simulator/scenarios.py`; anything not listed there is a root cause, or a recovery event if it restores defaults.
+
+- **Strict (headline):** correct if the predicted service is in `root_causes`. Red-herring and induced faults do **not** count.
+- **Lenient:** correct if the predicted service had *any* fault injected. This was the original metric; it's kept only for comparison.
+- Results are also split into **clean** scenarios and scenarios **with red herrings**.
+
 ## Architecture
 
 ```
@@ -133,18 +152,22 @@ The analysis engine runs a 7-phase pipeline that identifies root causes from the
 
 ### Results
 
-25/25 scenarios correctly identified (100% accuracy):
+Strict scoring: only true root causes count (see [Scoring](#scoring)). 10 seeds per scenario.
 
-| Category | Accuracy |
-|----------|----------|
-| Deployment | 6/6 |
-| Exhaustion | 5/5 |
-| Latency | 4/4 |
-| Kill | 3/3 |
-| Error injection | 2/2 |
-| Compound | 5/5 |
+| Setting | Top-1 strict | Top-1 lenient | Clean (n=16) | With red herrings (n=9) |
+|---------|-------------|---------------|-------------|------------------------|
+| Seed noise only | 96.0% ± 0.0 | 100.0% ± 0.0 | 100.0% ± 0.0 | 88.9% ± 0.0 |
+| ±20% fault jitter | 92.4% ± 3.0 | 96.4% ± 3.0 | 94.4% ± 4.6 | 88.9% ± 0.0 |
 
-Mean budget: 47 queries per scenario. Mean time: 0.07s per scenario.
+Known failures:
+- `cascading_kill`: predicts `payments` (the induced kill) instead of `redis`, in 10/10 runs.
+- With jitter, `intermittent_errors` gets 3/10 (it blames `gateway`) and `memory_leak` gets 8/10.
+
+Changing only the seed gives zero variance, so seeds alone are not a meaningful robustness test. Use `--jitter`.
+
+The thresholds were tuned on these same 25 scenarios. Treat these numbers as training-set accuracy, not held-out accuracy.
+
+Mean budget: 47 queries per scenario. Some phases read index internals directly, so this undercounts the real cost.
 
 ## Output Structure
 
@@ -154,7 +177,7 @@ output/<scenario_name>/
   logs/<service>.log           # Format-realistic logs per language
   metrics/metrics.jsonl        # Prometheus-style time series
   k8s_events/events.jsonl      # Pod lifecycle events
-  ground_truth.json            # Injected faults (for RCA evaluation)
+  ground_truth.json            # Injected faults with roles (root_cause / red_herring / induced / recovery)
   scenario_config.json         # Full scenario configuration
 ```
 

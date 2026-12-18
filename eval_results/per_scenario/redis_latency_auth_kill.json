@@ -1,17 +1,19 @@
 {
   "scenario": "redis_latency_auth_kill",
-  "category": "exhaustion",
+  "category": "latency",
   "predicted": "redis",
   "expected": [
-    "auth",
     "redis"
   ],
   "correct": true,
+  "correct_lenient": true,
+  "has_red_herrings": true,
+  "seed": 333,
   "predicted_rank": 1,
   "confidence": 0.9,
   "failure_mode": "external",
   "budget_used": 45,
-  "time_seconds": 0.02,
+  "time_seconds": 0.01,
   "candidates": [
     "redis",
     "gateway",

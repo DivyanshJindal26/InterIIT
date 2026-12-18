@@ -945,11 +945,104 @@ SCENARIOS: dict[str, callable] = {
 }
 
 
+# Ground-truth labels for faults that are NOT root causes. Keyed by scenario,
+# then (time_ms, target, fault_type). Every fault not listed here is either a
+# root cause or a recovery event (see resolve_role); an entry may also force
+# "root_cause" where the default inference would be wrong. Labels follow each
+# scenario's docstring.
+RH = "red_herring"
+IND = "induced"
+FAULT_ROLES: dict[str, dict[tuple[int, str, str], str]] = {
+    # No real fault: load is 50 RPS for the whole run and this event is a
+    # no-op. Excess traffic enters at the gateway, so it is the labelled root.
+    # TODO: model an actual surge (rate change at 10s / 60s).
+    "traffic_surge": {
+        (60_000, "gateway", "latency_spike"): "root_cause",
+    },
+    # Payments kill emulates an OOM caused by the redis outage's retry storm.
+    "cascading_kill": {
+        (30_000, "payments", "kill"): IND,
+    },
+    # Auth leak emulates retry-buffer growth caused by slow redis.
+    "redis_latency_auth_kill": {
+        (25_000, "auth", "memory_leak"): IND,
+    },
+    "needle_in_haystack": {
+        (8_000, "auth", "memory_leak"): RH,
+        (12_000, "user-store", "error_injection"): RH,
+        (20_000, "redis", "kill"): RH,
+    },
+    "ghost_in_the_machine": {
+        (5_000, "auth", "error_injection"): RH,
+        (10_000, "user-store", "latency_spike"): RH,
+        (20_000, "db", "kill"): RH,
+    },
+    "blame_the_wrong_service": {
+        (13_000, "auth", "error_injection"): RH,
+        (15_000, "user-store", "latency_spike"): RH,
+    },
+    "chaos_monkey": {
+        (10_000, "db", "latency_spike"): RH,
+        (25_000, "user-store", "error_injection"): RH,
+        (45_000, "gateway", "latency_spike"): RH,
+    },
+    "the_perfect_storm": {
+        (3_000, "auth", "memory_leak"): RH,
+        (5_000, "redis", "error_injection"): RH,
+        (15_000, "user-store", "kill"): RH,
+        (20_000, "gateway", "latency_spike"): RH,
+    },
+    "false_recovery": {
+        (8_000, "auth", "latency_spike"): RH,
+        (38_000, "redis", "error_injection"): RH,
+        (50_000, "user-store", "kill"): RH,
+    },
+    "whack_a_mole": {
+        (15_000, "auth", "latency_spike"): RH,
+        (30_000, "user-store", "error_injection"): RH,
+        (60_000, "gateway", "latency_spike"): RH,
+    },
+}
+
+
+def _is_recovery(fault: FaultEvent) -> bool:
+    if fault.fault_type == "rollback":
+        return True
+    p = fault.params
+    if fault.fault_type == "latency_spike" and p.get("multiplier") == 1:
+        return True
+    if fault.fault_type == "error_injection" and p.get("error_rate") == 0.0:
+        return True
+    return False
+
+
+def resolve_role(fault: FaultEvent) -> str:
+    if fault.role:
+        return fault.role
+    return "recovery" if _is_recovery(fault) else "root_cause"
+
+
+def _apply_roles(scenario: ScenarioConfig) -> ScenarioConfig:
+    labels = FAULT_ROLES.get(scenario.name, {})
+    used = set()
+    for f in scenario.faults:
+        key = (f.time_ms, f.target, f.fault_type)
+        if key in labels:
+            f.role = labels[key]
+            used.add(key)
+        else:
+            f.role = resolve_role(f)
+    missing = set(labels) - used
+    if missing:
+        raise ValueError(f"{scenario.name}: role labels match no fault: {sorted(missing)}")
+    return scenario
+
+
 def get_scenario(name: str) -> ScenarioConfig:
     if name not in SCENARIOS:
         available = ", ".join(sorted(SCENARIOS.keys()))
         raise ValueError(f"Unknown scenario '{name}'. Available: {available}")
-    return SCENARIOS[name]()
+    return _apply_roles(SCENARIOS[name]())
 
 
 def list_scenarios() -> list[str]:

@@ -1,13 +1,14 @@
 {
   "scenario": "blame_the_wrong_service",
-  "category": "compound",
+  "category": "kill",
   "predicted": "redis",
   "expected": [
-    "auth",
-    "redis",
-    "user-store"
+    "redis"
   ],
   "correct": true,
+  "correct_lenient": true,
+  "has_red_herrings": true,
+  "seed": 2024,
   "predicted_rank": 1,
   "confidence": 0.6,
   "failure_mode": "exhaustion",
@@ -18,7 +19,7 @@
     "auth",
     "gateway",
     "payments",
-    "db"
+    "user-store"
   ],
   "signal_agreement": {
     "accusation_top": "redis",
@@ -29,8 +30,8 @@
       "auth": 1.3725225225225226,
       "gateway": 1.1980904522613067,
       "payments": 0.8264550264550266,
-      "db": 0.65,
-      "user-store": 0.65
+      "user-store": 0.65,
+      "db": 0.65
     }
   }
 }

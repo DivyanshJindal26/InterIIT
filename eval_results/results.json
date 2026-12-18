@@ -1,27 +1,28 @@
 {
-  "timestamp": "2026-09-16T14:02:37.995963+00:00",
+  "timestamp": "2026-12-18T16:08:01.619031+00:00",
   "aggregate": {
     "total": 25,
-    "top1_accuracy": 1.0,
-    "top1_correct": 25,
+    "top1_accuracy": 0.96,
+    "top1_correct": 24,
+    "top1_lenient_accuracy": 1.0,
+    "top1_lenient_correct": 25,
+    "clean_accuracy": 1.0,
+    "clean_total": 16,
+    "noisy_accuracy": 0.8888888888888888,
+    "noisy_total": 9,
     "top3_accuracy": 1.0,
     "top3_correct": 25,
-    "mrr": 1.0,
+    "mrr": 0.98,
     "per_category": {
       "error_injection": {
         "correct": 2,
         "total": 2,
         "accuracy": 1.0
       },
-      "compound": {
-        "correct": 5,
-        "total": 5,
-        "accuracy": 1.0
-      },
       "kill": {
-        "correct": 3,
-        "total": 3,
-        "accuracy": 1.0
+        "correct": 4,
+        "total": 5,
+        "accuracy": 0.8
       },
       "deployment": {
         "correct": 6,
@@ -29,13 +30,18 @@
         "accuracy": 1.0
       },
       "latency": {
-        "correct": 4,
-        "total": 4,
+        "correct": 6,
+        "total": 6,
+        "accuracy": 1.0
+      },
+      "compound": {
+        "correct": 3,
+        "total": 3,
         "accuracy": 1.0
       },
       "exhaustion": {
-        "correct": 5,
-        "total": 5,
+        "correct": 3,
+        "total": 3,
         "accuracy": 1.0
       }
     },
@@ -47,8 +53,8 @@
       },
       "medium": {
         "total": 8,
-        "correct": 8,
-        "accuracy": 1.0
+        "correct": 7,
+        "accuracy": 0.875
       },
       "low": {
         "total": 0,
@@ -62,10 +68,47 @@
       "min": 34
     },
     "time": {
-      "mean_seconds": 0.07,
-      "max_seconds": 1.15
+      "mean_seconds": 0.05,
+      "max_seconds": 0.93
     },
-    "failures": []
+    "failures": [
+      {
+        "scenario": "cascading_kill",
+        "category": "kill",
+        "predicted": "payments",
+        "expected": [
+          "redis"
+        ],
+        "correct": false,
+        "correct_lenient": true,
+        "has_red_herrings": true,
+        "seed": 999,
+        "predicted_rank": 2,
+        "confidence": 0.6,
+        "failure_mode": "exhaustion",
+        "budget_used": 53,
+        "time_seconds": 0.01,
+        "candidates": [
+          "payments",
+          "redis",
+          "gateway",
+          "auth",
+          "user-store"
+        ],
+        "signal_agreement": {
+          "accusation_top": "payments",
+          "recovery_tiebreaker": null,
+          "selected": "payments",
+          "suspicion_scores": {
+            "payments": 1.5954545454545455,
+            "redis": 1.4500000000000002,
+            "auth": 0.8892421833598305,
+            "user-store": 0.65,
+            "db": 0.65
+          }
+        }
+      }
+    ]
   },
   "per_scenario": [
     {
@@ -76,11 +119,14 @@
         "auth"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 503,
       "predicted_rank": 1,
       "confidence": 0.6,
       "failure_mode": "exhaustion",
       "budget_used": 48,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "auth",
         "gateway",
@@ -103,14 +149,15 @@
     },
     {
       "scenario": "blame_the_wrong_service",
-      "category": "compound",
+      "category": "kill",
       "predicted": "redis",
       "expected": [
-        "auth",
-        "redis",
-        "user-store"
+        "redis"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": true,
+      "seed": 2024,
       "predicted_rank": 1,
       "confidence": 0.6,
       "failure_mode": "exhaustion",
@@ -121,7 +168,7 @@
         "auth",
         "gateway",
         "payments",
-        "db"
+        "user-store"
       ],
       "signal_agreement": {
         "accusation_top": "redis",
@@ -132,8 +179,8 @@
           "auth": 1.3725225225225226,
           "gateway": 1.1980904522613067,
           "payments": 0.8264550264550266,
-          "db": 0.65,
-          "user-store": 0.65
+          "user-store": 0.65,
+          "db": 0.65
         }
       }
     },
@@ -142,11 +189,13 @@
       "category": "kill",
       "predicted": "payments",
       "expected": [
-        "payments",
         "redis"
       ],
-      "correct": true,
-      "predicted_rank": 1,
+      "correct": false,
+      "correct_lenient": true,
+      "has_red_herrings": true,
+      "seed": 999,
+      "predicted_rank": 2,
       "confidence": 0.6,
       "failure_mode": "exhaustion",
       "budget_used": 53,
@@ -156,7 +205,7 @@
         "redis",
         "gateway",
         "auth",
-        "db"
+        "user-store"
       ],
       "signal_agreement": {
         "accusation_top": "payments",
@@ -166,34 +215,35 @@
           "payments": 1.5954545454545455,
           "redis": 1.4500000000000002,
           "auth": 0.8892421833598305,
-          "db": 0.65,
-          "user-store": 0.65
+          "user-store": 0.65,
+          "db": 0.65
         }
       }
     },
     {
       "scenario": "chaos_monkey",
-      "category": "compound",
+      "category": "kill",
       "predicted": "payments",
       "expected": [
         "auth",
         "db",
-        "gateway",
         "payments",
-        "redis",
-        "user-store"
+        "redis"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": true,
+      "seed": 9999,
       "predicted_rank": 1,
       "confidence": 0.6,
       "failure_mode": "exhaustion",
       "budget_used": 45,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "payments",
         "auth",
-        "redis",
         "db",
+        "redis",
         "gateway"
       ],
       "signal_agreement": {
@@ -203,8 +253,8 @@
         "suspicion_scores": {
           "payments": 1.7442424242424241,
           "auth": 1.4666666666666668,
-          "redis": 1.4500000000000002,
           "db": 1.4500000000000002,
+          "redis": 1.4500000000000002,
           "user-store": 0.7721052631578947
         }
       }
@@ -217,17 +267,20 @@
         "payments"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 808,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
       "budget_used": 44,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "payments",
         "gateway",
         "db",
-        "redis",
-        "auth"
+        "auth",
+        "redis"
       ],
       "signal_agreement": {
         "accusation_top": "payments",
@@ -237,8 +290,8 @@
           "payments": 3.3189102564102564,
           "gateway": 1.2651373283395755,
           "db": 1.0316951566951567,
-          "redis": 0.65,
-          "auth": 0.65
+          "auth": 0.65,
+          "redis": 0.65
         }
       }
     },
@@ -250,17 +303,20 @@
         "db"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 789,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
       "budget_used": 45,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "db",
         "payments",
         "gateway",
-        "redis",
-        "auth"
+        "auth",
+        "redis"
       ],
       "signal_agreement": {
         "accusation_top": "db",
@@ -270,8 +326,8 @@
           "db": 2.6,
           "payments": 1.4361702127659575,
           "gateway": 1.2851278460918723,
-          "redis": 0.65,
-          "auth": 0.65
+          "auth": 0.65,
+          "redis": 0.65
         }
       }
     },
@@ -283,17 +339,20 @@
         "payments"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 42,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
       "budget_used": 40,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "payments",
         "gateway",
         "db",
-        "redis",
-        "auth"
+        "auth",
+        "redis"
       ],
       "signal_agreement": {
         "accusation_top": "payments",
@@ -303,8 +362,8 @@
           "payments": 3.5294753086419757,
           "gateway": 1.2613653008265873,
           "db": 0.845,
-          "redis": 0.65,
-          "auth": 0.65
+          "auth": 0.65,
+          "redis": 0.65
         }
       }
     },
@@ -317,6 +376,9 @@
         "payments"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 202,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
@@ -327,7 +389,7 @@
         "gateway",
         "auth",
         "db",
-        "redis"
+        "user-store"
       ],
       "signal_agreement": {
         "accusation_top": "payments",
@@ -338,8 +400,8 @@
           "gateway": 1.2702888583218708,
           "auth": 1.104895104895105,
           "db": 0.9258207070707071,
-          "redis": 0.65,
-          "user-store": 0.65
+          "user-store": 0.65,
+          "redis": 0.65
         }
       }
     },
@@ -348,18 +410,18 @@
       "category": "compound",
       "predicted": "db",
       "expected": [
-        "auth",
         "db",
-        "payments",
-        "redis",
-        "user-store"
+        "payments"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": true,
+      "seed": 5050,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
       "budget_used": 45,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "db",
         "payments",
@@ -389,11 +451,14 @@
         "gateway"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 720,
       "predicted_rank": 1,
       "confidence": 0.6,
       "failure_mode": "exhaustion",
       "budget_used": 34,
-      "time_seconds": 0.05,
+      "time_seconds": 0.04,
       "candidates": [
         "gateway",
         "payments",
@@ -415,13 +480,13 @@
       "category": "deployment",
       "predicted": "payments",
       "expected": [
-        "auth",
-        "db",
         "payments",
-        "redis",
-        "user-store"
+        "redis"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": true,
+      "seed": 1984,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
@@ -455,17 +520,20 @@
         "payments"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 404,
       "predicted_rank": 1,
       "confidence": 0.6,
       "failure_mode": "exhaustion",
       "budget_used": 45,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "payments",
         "gateway",
-        "redis",
         "auth",
-        "db"
+        "db",
+        "redis"
       ],
       "signal_agreement": {
         "accusation_top": "payments",
@@ -474,9 +542,9 @@
         "suspicion_scores": {
           "payments": 1.5,
           "gateway": 1.3411719737159244,
-          "redis": 0.65,
           "auth": 0.65,
-          "db": 0.65
+          "db": 0.65,
+          "redis": 0.65
         }
       }
     },
@@ -488,6 +556,9 @@
         "auth"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 123,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "unknown",
@@ -522,17 +593,20 @@
         "redis"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 271,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "unknown",
       "budget_used": 53,
-      "time_seconds": 0.03,
+      "time_seconds": 0.02,
       "candidates": [
         "redis",
         "auth",
         "gateway",
         "payments",
-        "db"
+        "user-store"
       ],
       "signal_agreement": {
         "accusation_top": "redis",
@@ -542,27 +616,27 @@
           "redis": 2.6,
           "auth": 1.703570378597328,
           "payments": 1.1060191437296099,
-          "db": 0.65,
-          "user-store": 0.65
+          "user-store": 0.65,
+          "db": 0.65
         }
       }
     },
     {
       "scenario": "needle_in_haystack",
-      "category": "exhaustion",
+      "category": "latency",
       "predicted": "db",
       "expected": [
-        "auth",
-        "db",
-        "redis",
-        "user-store"
+        "db"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": true,
+      "seed": 1337,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
       "budget_used": 49,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "db",
         "redis",
@@ -591,17 +665,20 @@
         "payments"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 667,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
       "budget_used": 44,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "payments",
         "gateway",
         "db",
-        "redis",
-        "auth"
+        "auth",
+        "redis"
       ],
       "signal_agreement": {
         "accusation_top": "payments",
@@ -611,8 +688,8 @@
           "payments": 3.4389563404464067,
           "gateway": 1.2660171473109898,
           "db": 0.9595516569200779,
-          "redis": 0.65,
-          "auth": 0.65
+          "auth": 0.65,
+          "redis": 0.65
         }
       }
     },
@@ -624,17 +701,20 @@
         "redis"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 456,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
       "budget_used": 53,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "redis",
         "gateway",
         "payments",
         "auth",
-        "db"
+        "user-store"
       ],
       "signal_agreement": {
         "accusation_top": "redis",
@@ -645,25 +725,27 @@
           "gateway": 1.0215387060880623,
           "payments": 0.9449152542372881,
           "auth": 0.8441692466460269,
-          "db": 0.65,
-          "user-store": 0.65
+          "user-store": 0.65,
+          "db": 0.65
         }
       }
     },
     {
       "scenario": "redis_latency_auth_kill",
-      "category": "exhaustion",
+      "category": "latency",
       "predicted": "redis",
       "expected": [
-        "auth",
         "redis"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": true,
+      "seed": 333,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "external",
       "budget_used": 45,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "redis",
         "gateway",
@@ -693,6 +775,9 @@
         "payments"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 161,
       "predicted_rank": 1,
       "confidence": 0.6,
       "failure_mode": "unknown",
@@ -702,7 +787,7 @@
         "payments",
         "auth",
         "gateway",
-        "redis",
+        "user-store",
         "db"
       ],
       "signal_agreement": {
@@ -713,9 +798,9 @@
           "payments": 1.8,
           "auth": 1.8,
           "gateway": 1.5,
-          "redis": 0.65,
+          "user-store": 0.65,
           "db": 0.65,
-          "user-store": 0.65
+          "redis": 0.65
         }
       }
     },
@@ -727,11 +812,14 @@
         "db"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 142,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "unknown",
       "budget_used": 48,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "db",
         "gateway",
@@ -757,19 +845,18 @@
       "category": "deployment",
       "predicted": "payments",
       "expected": [
-        "auth",
         "db",
-        "gateway",
-        "payments",
-        "redis",
-        "user-store"
+        "payments"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": true,
+      "seed": 7777,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
       "budget_used": 40,
-      "time_seconds": 0.03,
+      "time_seconds": 0.02,
       "candidates": [
         "payments",
         "gateway",
@@ -801,11 +888,14 @@
         "redis"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 666,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
       "budget_used": 50,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "db",
         "redis",
@@ -834,17 +924,20 @@
         "gateway"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 314,
       "predicted_rank": 1,
       "confidence": 0.6,
       "failure_mode": "exhaustion",
       "budget_used": 48,
-      "time_seconds": 1.15,
+      "time_seconds": 0.93,
       "candidates": [
         "gateway",
         "payments",
-        "redis",
         "auth",
-        "db"
+        "db",
+        "redis"
       ],
       "signal_agreement": {
         "accusation_top": "gateway",
@@ -853,9 +946,9 @@
         "suspicion_scores": {
           "gateway": 1.5,
           "payments": 1.472768532526475,
-          "redis": 0.65,
           "auth": 0.65,
-          "db": 0.65
+          "db": 0.65,
+          "redis": 0.65
         }
       }
     },
@@ -867,11 +960,14 @@
         "user-store"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": false,
+      "seed": 577,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "exhaustion",
       "budget_used": 45,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "user-store",
         "auth",
@@ -899,17 +995,18 @@
       "expected": [
         "auth",
         "db",
-        "gateway",
         "payments",
-        "redis",
-        "user-store"
+        "redis"
       ],
       "correct": true,
+      "correct_lenient": true,
+      "has_red_herrings": true,
+      "seed": 4242,
       "predicted_rank": 1,
       "confidence": 0.9,
       "failure_mode": "unknown",
       "budget_used": 49,
-      "time_seconds": 0.02,
+      "time_seconds": 0.01,
       "candidates": [
         "db",
         "redis",

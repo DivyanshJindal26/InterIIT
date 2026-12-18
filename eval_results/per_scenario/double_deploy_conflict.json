@@ -7,6 +7,9 @@
     "payments"
   ],
   "correct": true,
+  "correct_lenient": true,
+  "has_red_herrings": false,
+  "seed": 202,
   "predicted_rank": 1,
   "confidence": 0.9,
   "failure_mode": "exhaustion",
@@ -17,7 +20,7 @@
     "gateway",
     "auth",
     "db",
-    "redis"
+    "user-store"
   ],
   "signal_agreement": {
     "accusation_top": "payments",
@@ -28,8 +31,8 @@
       "gateway": 1.2702888583218708,
       "auth": 1.104895104895105,
       "db": 0.9258207070707071,
-      "redis": 0.65,
-      "user-store": 0.65
+      "user-store": 0.65,
+      "redis": 0.65
     }
   }
 }

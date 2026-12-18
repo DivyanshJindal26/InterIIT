@@ -708,17 +708,29 @@ class SimulationEngine:
 
     def _write_ground_truth(self, scenario_dir: str) -> None:
         gt_path = os.path.join(scenario_dir, "ground_truth.json")
+        from simulator.scenarios import resolve_role
+
+        faults = [
+            {
+                "time_ms": f.time_ms,
+                "target": f.target,
+                "type": f.fault_type,
+                "params": f.params,
+                "role": resolve_role(f),
+            }
+            for f in self.scenario.faults
+        ]
+        root_causes = sorted({f["target"] for f in faults if f["role"] == "root_cause"})
+        red_herrings = sorted({
+            f["target"] for f in faults
+            if f["role"] == "red_herring" and f["target"] not in root_causes
+        })
         ground_truth = {
             "scenario": self.scenario.name,
-            "faults": [
-                {
-                    "time_ms": f.time_ms,
-                    "target": f.target,
-                    "type": f.fault_type,
-                    "params": f.params,
-                }
-                for f in self.scenario.faults
-            ],
+            "seed": self.scenario.seed,
+            "root_causes": root_causes,
+            "red_herrings": red_herrings,
+            "faults": faults,
         }
         with open(gt_path, "w") as f:
             json.dump(ground_truth, f, indent=2)

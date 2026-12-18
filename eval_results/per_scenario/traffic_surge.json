@@ -6,17 +6,20 @@
     "gateway"
   ],
   "correct": true,
+  "correct_lenient": true,
+  "has_red_herrings": false,
+  "seed": 314,
   "predicted_rank": 1,
   "confidence": 0.6,
   "failure_mode": "exhaustion",
   "budget_used": 48,
-  "time_seconds": 1.15,
+  "time_seconds": 0.93,
   "candidates": [
     "gateway",
     "payments",
-    "redis",
     "auth",
-    "db"
+    "db",
+    "redis"
   ],
   "signal_agreement": {
     "accusation_top": "gateway",
@@ -25,9 +28,9 @@
     "suspicion_scores": {
       "gateway": 1.5,
       "payments": 1.472768532526475,
-      "redis": 0.65,
       "auth": 0.65,
-      "db": 0.65
+      "db": 0.65,
+      "redis": 0.65
     }
   }
 }

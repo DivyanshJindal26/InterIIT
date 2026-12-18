@@ -12,7 +12,9 @@ from midnight_ghost.analysis.orchestrator import run_rca
 from midnight_ghost.evaluation.metrics import (
     compute_aggregate_metrics,
     derive_category,
+    extract_any_fault_targets,
     extract_ground_truth_targets,
+    has_red_herrings,
 )
 from midnight_ghost.evaluation.report import print_summary, save_results
 
@@ -83,6 +85,7 @@ def evaluate_scenario(
         ground_truth = json.load(f)
 
     gt_targets = extract_ground_truth_targets(ground_truth)
+    any_targets = extract_any_fault_targets(ground_truth)
     category = derive_category(ground_truth)
 
     query_api = QueryAPI(event_store, indexes)
@@ -108,6 +111,9 @@ def evaluate_scenario(
         'predicted': predicted,
         'expected': sorted(gt_targets),
         'correct': correct,
+        'correct_lenient': predicted in any_targets,
+        'has_red_herrings': has_red_herrings(ground_truth),
+        'seed': ground_truth.get('seed'),
         'predicted_rank': predicted_rank,
         'confidence': confidence,
         'failure_mode': report.failure_mode,

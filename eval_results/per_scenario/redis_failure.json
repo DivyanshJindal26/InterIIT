@@ -6,17 +6,20 @@
     "redis"
   ],
   "correct": true,
+  "correct_lenient": true,
+  "has_red_herrings": false,
+  "seed": 456,
   "predicted_rank": 1,
   "confidence": 0.9,
   "failure_mode": "exhaustion",
   "budget_used": 53,
-  "time_seconds": 0.02,
+  "time_seconds": 0.01,
   "candidates": [
     "redis",
     "gateway",
     "payments",
     "auth",
-    "db"
+    "user-store"
   ],
   "signal_agreement": {
     "accusation_top": "redis",
@@ -27,8 +30,8 @@
       "gateway": 1.0215387060880623,
       "payments": 0.9449152542372881,
       "auth": 0.8441692466460269,
-      "db": 0.65,
-      "user-store": 0.65
+      "user-store": 0.65,
+      "db": 0.65
     }
   }
 }

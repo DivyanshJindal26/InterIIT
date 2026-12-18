@@ -1,19 +1,19 @@
 {
   "scenario": "needle_in_haystack",
-  "category": "exhaustion",
+  "category": "latency",
   "predicted": "db",
   "expected": [
-    "auth",
-    "db",
-    "redis",
-    "user-store"
+    "db"
   ],
   "correct": true,
+  "correct_lenient": true,
+  "has_red_herrings": true,
+  "seed": 1337,
   "predicted_rank": 1,
   "confidence": 0.9,
   "failure_mode": "exhaustion",
   "budget_used": 49,
-  "time_seconds": 0.02,
+  "time_seconds": 0.01,
   "candidates": [
     "db",
     "redis",

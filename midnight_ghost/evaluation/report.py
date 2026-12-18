@@ -14,6 +14,11 @@ def print_summary(aggregate: dict) -> None:
     print(f'  Scenarios evaluated:  {aggregate["total"]}')
     print()
     print(f'  Top-1 Accuracy:       {aggregate["top1_accuracy"]:.1%}  ({aggregate["top1_correct"]}/{aggregate["total"]})')
+    print(f'  Top-1 (lenient):      {aggregate["top1_lenient_accuracy"]:.1%}  ({aggregate["top1_lenient_correct"]}/{aggregate["total"]})  [any injected fault counts]')
+    for key in ('clean', 'noisy'):
+        acc = aggregate[f'{key}_accuracy']
+        if acc is not None:
+            print(f'    {key:<6s} scenarios:     {acc:.1%}  (n={aggregate[f"{key}_total"]})')
     print(f'  Top-3 Accuracy:       {aggregate["top3_accuracy"]:.1%}  ({aggregate["top3_correct"]}/{aggregate["total"]})')
     print(f'  MRR:                  {aggregate["mrr"]:.3f}')
     print()
@@ -63,6 +68,11 @@ def save_results(
         fout.write(f'Generated: {datetime.now(timezone.utc).isoformat()}\n')
         fout.write(f'Scenarios: {aggregate["total"]}\n\n')
         fout.write(f'Top-1 Accuracy: {aggregate["top1_accuracy"]:.1%} ({aggregate["top1_correct"]}/{aggregate["total"]})\n')
+        fout.write(f'Top-1 Lenient (any injected fault counts): {aggregate["top1_lenient_accuracy"]:.1%} ({aggregate["top1_lenient_correct"]}/{aggregate["total"]})\n')
+        for key in ('clean', 'noisy'):
+            acc = aggregate[f'{key}_accuracy']
+            if acc is not None:
+                fout.write(f'  {key} scenarios: {acc:.1%} (n={aggregate[f"{key}_total"]})\n')
         fout.write(f'Top-3 Accuracy: {aggregate["top3_accuracy"]:.1%} ({aggregate["top3_correct"]}/{aggregate["total"]})\n')
         fout.write(f'MRR: {aggregate["mrr"]:.3f}\n\n')
         fout.write('Per-Category:\n')
